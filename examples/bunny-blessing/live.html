@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#210508">
+<title>绒兔送福</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    --top:env(safe-area-inset-top,0px);--bottom:env(safe-area-inset-bottom,0px);
+    --bar:54px;--gold:#f8dbac;
+    margin:0;display:grid;place-items:center;height:100vh;height:100dvh;
+    padding:var(--top) env(safe-area-inset-right) var(--bottom) env(safe-area-inset-left);
+    color:var(--gold);background:radial-gradient(ellipse at 46% 40%,#63131d,#30070e 63%,#190406);
+  }
+  main{
+    width:min(100%,720px,calc((100vh - var(--top) - var(--bottom) - var(--bar)) * .75));
+    width:min(100%,720px,calc((100dvh - var(--top) - var(--bottom) - var(--bar)) * .75));
+  }
+  .frame{position:relative;aspect-ratio:3/4;overflow:hidden;background:#460c12;
+    box-shadow:0 18px 60px #0e000449,0 0 0 1px #f3c88226}
+  @media(min-width:600px){.frame{border-radius:12px}}
+  canvas{display:block;width:100%;height:100%}
+  button,input{margin:0;cursor:pointer;color:inherit;touch-action:manipulation}
+  button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:none}
+  button[hidden]{display:none}
+  button:focus-visible,input:focus-visible{outline:1px solid currentColor;outline-offset:-3px}
+  #surface{position:absolute;inset:0;width:100%;height:100%}
+  .cover #surface:focus-visible{outline:none}
+  .cover #surface:focus-visible::after{content:"";position:absolute;width:19%;aspect-ratio:1;
+    top:89.5%;left:50%;transform:translate(-50%,-50%);border-radius:50%;border:2px solid currentColor}
+  footer{display:flex;align-items:center;height:var(--bar);position:relative;padding:0 1%}
+  svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+  .solid{stroke:none;fill:currentColor}
+  button:active svg{transform:scale(.88)}
+  .running .play,main:not(.running) .pause,.muted .sound,main:not(.muted) .mute{display:none}
+  input{
+    appearance:none;-webkit-appearance:none;min-width:0;flex:1;height:44px;margin:0 8px;
+    background:linear-gradient(to right,var(--gold) var(--progress,0%),#f6d39b45 0) center/100% 2px no-repeat;
+    touch-action:none;
+  }
+  input::-webkit-slider-thumb{-webkit-appearance:none;width:9px;height:9px;border-radius:50%;background:currentColor}
+  input::-moz-range-thumb{width:9px;height:9px;border:0;border-radius:50%;background:currentColor}
+  main[aria-busy] footer{visibility:hidden}
+  main[aria-busy] #surface{cursor:progress}
+  .waiting #surface::before{content:"";position:absolute;top:89.5%;left:50%;width:20%;aspect-ratio:1;
+    translate:-50% -50%;border:2px solid #f8dbac40;
+    border-top-color:currentColor;border-radius:50%;animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(1turn)}}
+</style>
+<main class="cover" aria-busy="true">
+  <div class="frame">
+    <canvas width="720" height="960" aria-label="绒兔送福"></canvas>
+    <button id="surface" aria-label="开红包"></button>
+  </div>
+  <footer>
+    <button id="toggle" aria-label="播放">
+      <svg viewBox="0 0 24 24" class="solid"><path class="play" d="M6 3.5 20 12 6 20.5Z"/><path class="pause" d="M5 4h4v16H5zm10 0h4v16h-4z"/></svg>
+    </button>
+    <input type="range" aria-label="播放进度（秒）" min="0" max="16" value="0" step="0.01">
+    <button id="replay" aria-label="重播">
+      <svg viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8.2 8.2 0 1 1 1.4 6"/></svg>
+    </button>
+    <button id="volume" aria-label="静音">
+      <svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/>
+        <path class="sound" d="M16 8q4 4 0 8m3-11q6.5 7 0 14"/>
+        <path class="mute" d="m16 9 6 6m0-6-6 6"/></svg>
+    </button>
+  </footer>
+</main>
+<script>/*BUNDLE*/</script>
+</html>

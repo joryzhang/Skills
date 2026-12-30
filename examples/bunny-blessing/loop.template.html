@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#270508">
+<link rel="icon" href="data:,">
+<title>绒兔送福 · 蝶落鼻尖</title>
+<style>
+  * { box-sizing: border-box }
+  body {
+    margin: 0; display: grid; place-items: center; min-height: 100vh; min-height: 100dvh;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    background: radial-gradient(ellipse at center, #761421, #270508 70%, #140208);
+  }
+  video {
+    width: min(100%, 75vh);
+    width: min(100%, (100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * .75);
+    aspect-ratio: 3/4; display: block; cursor: pointer; touch-action: manipulation;
+    box-shadow: 0 10px 60px #10010088, 0 0 0 1px #ffdf9650;
+    -webkit-tap-highlight-color: transparent;
+  }
+  video:focus-visible { outline: 2px solid #ffe4b1; outline-offset: -3px }
+  @media (min-width: 640px) { video { border-radius: 12px } }
+</style>
+<video loop muted controls playsinline webkit-playsinline preload="auto" poster="cover.jpg" src="loop.mp4"
+       tabindex="0" role="button" aria-label="播放或暂停小兔与蝴蝶的循环动画"></video>
+<script>
+ const v = document.querySelector('video');
+ v.controls = false;
+ v.muted = true;
+ const play = () => v.play().catch(() => { v.controls = true });
+ const toggle = () => v.paused ? play() : v.pause();
+ v.addEventListener('click', () => { if (!v.controls) toggle() });
+ document.addEventListener('keydown', e => {
+   if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+   if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle() }
+   else if (e.key === 'Home') v.currentTime = 0;
+ });
+ v.addEventListener('playing', () => v.setAttribute('aria-pressed','true'));
+ v.addEventListener('pause', () => v.setAttribute('aria-pressed','false'));
+ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) play();
+</script>
+</html>

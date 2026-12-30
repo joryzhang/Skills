@@ -2,15 +2,15 @@
 
 [下载技能包](../dist/wechat-red-packet-cover.skill) · [安装与本地命令](../skills/wechat-red-packet-cover/README.md) · [36 款风格目录](../skills/wechat-red-packet-cover/references/styles.md)
 
-## 绒兔送福 · 16 秒动画
+## 绒兔送福 · 蝶落鼻尖
 
 [下载离线成品与源码](../dist/bunny-blessing.zip) · [保存无字封面](../examples/bunny-blessing/cover.jpg) · [查看动画源码和渲染方法](../examples/bunny-blessing/README.md)
 
-金蝶从蕾丝帽旁飞起，一只金砂兔踏过月下的水面。烟花散去，蝴蝶停在兔子鼻尖，金字写下“喜乐常在”。
+封面里的棕兔听到动静，转了转竖耳。它歪头追着金蝶，凑近轻嗅。金蝶绕过白蕾丝帽，最后落在鼻尖上，跟着呼吸轻轻起伏。
 
-![绒兔送福动画预览](assets/wechat-red-packet-cover/bunny-blessing.gif)
+![戴蕾丝帽的棕兔追着金蝶看，蝴蝶落在鼻尖，又飞回封面左侧](assets/wechat-red-packet-cover/bunny-blessing.gif)
 
-解压后用浏览器打开 `rabbit.html`，点金扣上的“开”。想逐段看动作，可以打开 `canvas.html` 拖动时间条。成品包另含去掉拆封的 `inside.mp4`。动图为加速预览，含亮光和烟花。互动在独立网页实现，尚未在微信原生红包中验证。
+动图是 16 秒原速循环版。解压后打开 `loop.html` 可以看无字循环，打开 `rabbit.html` 点“开”可看有声红包，打开 `canvas.html` 可拖动时间条。成品包另含略过开封动作的 `inside.mp4`。互动在独立网页实现，尚未在微信原生红包中验证。
 
 ## 西安 · 长安有余
 

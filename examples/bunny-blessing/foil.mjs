@@ -553,6 +553,7 @@ function printSeal(c, t, seal) {
 
 export function foil() {
   const assets = { face: makeCoin(false), back: makeCoin(true) };
+  const scroll = surface(960, 266);
   const title = makeTitle(),
     seal = makeSeal();
   function overlay(ctx, t) {
@@ -563,9 +564,30 @@ export function foil() {
     ctx.clearRect(0, 0, 960, 1280);
     if (t >= 0 && t < 1.32) opening(ctx, t, assets);
     if (t > 12.22) {
-      ctx.translate(115, 14);
+      scroll.clearRect(0, 0, 960, 266);
+      drawTitle(scroll, t, title);
+      // Put the greeting beside the upright ear, never over the fur.
+      const boundaries = [0, 287, 472, 663, 960];
+      const x = 844;
+      for (const [i, word] of words.entries()) {
+        const left = boundaries[i],
+          width = boundaries[i + 1] - left,
+          scale = 0.443;
+        ctx.drawImage(
+          scroll.canvas,
+          left,
+          0,
+          width,
+          266,
+          x + (left - word[1]) * scale,
+          44 + 86 * i,
+          width * scale,
+          266 * scale
+        );
+      }
+      ctx.translate(x, 422);
       ctx.scale(0.76, 0.76);
-      drawTitle(ctx, t, title);
+      ctx.translate(-876, -203);
       printSeal(ctx, t, seal);
     }
     ctx.restore();

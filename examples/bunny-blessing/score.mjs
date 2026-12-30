@@ -175,43 +175,60 @@ export function schedule(ctx, dest, startTime) {
   ])
     glass(at, n, 0.032, pan);
 
-  function paw(at, amp, pan) {
-    tone(at, 224, 0.22, amp, pan, 0.008, 83);
-    brush(at, 480, 0.17, amp * 0.6, pan);
+  // The portrait stays on the mat. Soft close sounds replace the old
+  // impacts. Sniffs have a quick intake and a much quieter breath out.
+  function sniff(t, pan, level) {
+    brush(t, 1480, 0.129, 0.012 * level, pan, 0.043, 2380);
+    brush(t + 0.081, 1040, 0.172, 0.005 * level, pan, 0.053, 760);
   }
-  paw(5.2, 0.128, -0.18);
-  brush(5.12, 430, 0.69, 0.038, 0.16, 0.21, 1350);
-  paw(5.82, 0.19, 0.11);
-  paw(5.92, 0.092, -0.11);
-  brush(6.65, 645, 1.08, 0.021, 0, 0.56, 1850);
-  for (const [i, n] of [2, 7, 9, 14, 19, 21, 26].entries())
-    glass(6.78 + i * 0.17, n, 0.051 - i * 0.003, i * 0.17 - 0.52);
-  paw(8.1, 0.132, -0.28);
-  paw(8.139, 0.105, 0.28);
-  brush(8.11, 1640, 0.18, 0.063, 0);
-  brush(9.15, 423, 0.66, 0.027, 0, 0.16, 1460);
+  for (const [t, pan, level] of [
+    [2.46, -0.12, 0.48],
+    [4.59, -0.23, 0.55],
+    [5.047, -0.28, 1],
+    [5.262, -0.28, 0.85],
+    [5.489, -0.28, 0.73],
+    [7.28, -0.19, 0.36],
+    [9.78, 0.15, 0.48],
+    [10.12, 0.14, 0.39],
+    [11.59, -0.04, 0.74],
+    [11.86, -0.06, 0.92],
+    [12.11, -0.08, 0.4],
+    [14.96, 0.02, 0.71],
+    [15.25, 0.02, 0.42],
+  ])
+    sniff(t, pan, level);
 
-  // Distant blooms, scattered embers, gilt letters and the final seal.
-  for (const [at, pan, level] of [
-    [10.3, -0.55, 1],
-    [11.1, 0.55, 0.82],
-    [11.8, -0.32, 0.7],
-    [12.45, 0.3, 0.95],
+  // A small rustle travels from left to right with the butterfly.
+  for (const [at, pan, volume] of [
+    [5.89, -0.2, 0.01],
+    [6.21, -0.4, 0.018],
+    [6.65, -0.55, 0.012],
+    [7.76, -0.16, 0.012],
+    [8.09, 0.14, 0.013],
+    [8.387, 0.4, 0.01],
+    [9.15, 0.52, 0.007],
+    [10.31, 0.43, 0.016],
+    [10.73, 0.13, 0.014],
+    [11.17, -0.15, 0.012],
   ]) {
-    brush(at, 142, 1.05, 0.101 * level, pan, 0.034, 84);
-    brush(at, 562, 0.46, 0.026 * level, pan);
-    for (let i = 0; i < 15; i++)
-      brush(
-        at + 0.055 + random() * 0.51,
-        1670 + random() * 2100,
-        0.08,
-        0.014 * level,
-        pan + random() * 0.7 - 0.35
-      );
+    brush(at, 850, 0.333, volume, pan, 0.081, 1870);
+    brush(at + 0.106, 2060, 0.21, volume * 0.48, pan, 0.057, 987);
   }
-  for (const [i, n] of [12, 16, 21, 19, 14, 19, 26, 24].entries())
-    glass(12.35 + i * 0.256, n, 0.035, Math.sin(i) * 0.63);
-  paw(14.4, 0.18, 0);
-  brush(14.4, 1260, 0.11, 0.119, 0);
-  tone(14.409, 326, 0.14, 0.111, 0);
+  brush(6.23, 486, 0.282, 0.025, -0.22, 0.052, 1036);
+  brush(6.65, 645, 1.08, 0.014, 0, 0.51, 1850);
+  for (const [i, n] of [2, 7, 9, 14, 19, 21, 26].entries())
+    glass(6.78 + i * 0.17, n, 0.039 - i * 0.003, i * 0.17 - 0.52);
+  brush(9.45, 760, 0.42, 0.013, 0.28, 0.12, 1360);
+  glass(10.62, 19, 0.031, 0.24);
+  glass(11.51, 21, 0.025, -0.2);
+  glass(11.862, 28, 0.036, -0.08);
+  brush(11.847, 960, 0.176, 0.01, 0, 0.022, 754);
+  for (const [i, n] of [12, 16, 19, 14, 19, 21, 24].entries()) {
+    glass(12.29 + i * 0.3, n, 0.022, Math.sin(i) * 0.47);
+    brush(12.27 + i * 0.3, 1650, 0.159, 0.007, 0.37, 0.032, 890);
+  }
+  // End with a single light seal, leaving the last breath audible.
+  tone(14.405, 226, 0.164, 0.067, 0.12, 0.008, 119);
+  brush(14.406, 973, 0.13, 0.049, 0.16, 0.012, 479);
+  tone(14.417, 387, 0.151, 0.044, 0.16);
 }

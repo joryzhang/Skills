@@ -407,12 +407,15 @@ export function makeButterfly() {
   const upper = mipmaps(lace(fore, false)),
     lower = mipmaps(lace(hind, true)),
     abdomen = mipmaps(body());
-  return function render(c, t, x, y, span, angle = 0, bank = 0) {
+  return function render(c, t, x, y, span, angle = 0, bank = 0, perched = 0) {
     if (!(span > 0)) return;
     bank = max(-1, min(1, bank));
     // The fundamental, second harmonic and slow frequency modulation avoid
     // metronomic reversals. The mirrored pairs remain coupled at the thorax.
-    const phase = 0.825 + tau * (3.06 * t + 0.055 * sin(3.81 * t) + 0.028 * sin(8.3 * t));
+    const free = 0.825 + tau * (3.06 * t + 0.055 * sin(3.81 * t) + 0.028 * sin(8.3 * t));
+    // Settle the wings over the abdomen without winding a whole turn in reverse.
+    const phase =
+      free + 0.36 * sin(2.7 * perched) + 0.29 * sin(4.6 * perched) - 0.81 * (1 - cos(3.1 * perched));
     const roll = bank * 1.237 + 0.038 * sin(phase - 0.35);
     const pitch = 0.212 + 0.29 * abs(bank) + 0.048 * sin(phase - 0.51);
     const viewY = cos(pitch),

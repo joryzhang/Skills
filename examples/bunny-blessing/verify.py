@@ -1,6 +1,7 @@
 """Smoke-test the standalone drawing and interaction paths with the network off."""
 import argparse
 import hashlib
+import math
 from pathlib import Path
 import shutil
 
@@ -28,18 +29,29 @@ def verify(filename):
                 page.wait_for_function("!!window.stage")
                 frames = {}
 
-                def checksum(t):
-                    frame = page.evaluate("""t => {
-                      window.stage.draw(t)
-                      return document.querySelector("canvas").toDataURL()
-                    }""", t)
+                def checksum(t, looping=False):
+                    frame, state = page.evaluate("""([t, looping]) => {
+                      const state = looping ? window.stage.loop(t) : window.stage.draw(t)
+                      return [document.querySelector("canvas").toDataURL(), state]
+                    }""", [t, looping])
+                    x, y = state["nose"]
+                    assert 260 < x < 780 and 610 < y < 1050, (t, state)
+                    if not looping and t >= 11.9:
+                        # The insect stands just above the nose, even through a breath.
+                        assert 18 < math.dist(state["nose"], state["insect"]) < 38, (t, state)
                     return hashlib.sha256(frame.encode()).digest()
 
-                for t in (0, 1.64, 3.83, 5.42, 7.6, 10.58, 12.21, 15.22, 16):
+                for t in (0, .49, 1.64, 3.83, 5.42, 7.6, 10.58, 11.91, 12.21, 13.8, 15.22, 16):
                     frames[t] = checksum(t)
                 assert len(set(frames.values())) == len(frames)
                 for t in reversed(frames):
                     assert checksum(t) == frames[t], f"state leaked when seeking to {t}"
+                assert checksum(0, True) == checksum(16, True), "loop seam is open"
+                assert checksum(.49, True) != frames[.49], "clasp visible in plain version"
+                assert checksum(13.8, True) != frames[13.8], "lettering visible in plain version"
+                for t in (1.64, 5.42, 10.58, 12.21):
+                    assert checksum(t, True) == frames[t], "clean middle cannot reuse story frame"
+                print("OK loop seam, landing contact and shared frames", flush=True)
             else:
                 page.set_content(source)
                 page.wait_for_selector("main:not([aria-busy]) canvas")

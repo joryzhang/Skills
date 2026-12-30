@@ -20,7 +20,15 @@ python3 skills/wechat-red-packet-cover/scripts/cover_tool.py preview \
   --seal '安' --name '长安灯市' --greeting '一岁一长安'
 ```
 
-### 点开后的动画
+### 鱼跃龙门 · 18 秒动画
+
+[下载互动成品包](../dist/changan-ascension.zip) · [素材与渲染方法](../examples/changan-opening/ascension/README.md)
+
+![金扣化为星盘，锦鲤飞跃瀑布，金龙穿过雷云，回到西安钟楼上空](assets/wechat-red-packet-cover/changan-ascension.gif)
+
+解压后用浏览器打开 `changan.html`，点“开”播放带声音的完整版。也可以直接播放包中的 `inside.mp4`，跳过开场的 2.1 秒拆封动作。动图为加速预览，含雷光和烟花。点击开封由独立网页实现，尚未在微信原生红包中验证。
+
+### 一岁一长安 · 8 秒动画
 
 [下载互动成品包](../dist/changan-opening.zip) · [动画源码与渲染方法](../examples/changan-opening/README.md)
 

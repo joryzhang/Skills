@@ -20,6 +20,14 @@ python3 skills/wechat-red-packet-cover/scripts/cover_tool.py preview \
   --seal '安' --name '长安灯市' --greeting '一岁一长安'
 ```
 
+### 点开后的动画
+
+[下载互动成品包](../dist/changan-opening.zip) · [动画源码与渲染方法](../examples/changan-opening/README.md)
+
+![金扣翻开，锦鲤游过钟楼，烟花绽放后出现岁岁长安](assets/wechat-red-packet-cover/changan-opening.gif)
+
+解压后用浏览器打开 `changan.html`，点“开”播放 8 秒动画。包内另有去掉拆封动作的 `inside.mp4` 和静态封面 `xian-changan.jpg`。点击触发由独立网页实现，尚未在微信原生红包中验证。
+
 ## 10 号风格示例 · 蜡笔招财猫
 
 > 用 $wechat-red-packet-cover 画一只招手的橘猫，抱着金元宝，四周有柑橘和梅花。用红色蜡笔质感作背景，顶部留白，不加字。先给我看原图。

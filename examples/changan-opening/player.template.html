@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#041a20">
+<link rel="icon" href="data:,">
+<title>长安有余 · 一岁一长安</title>
+<style>
+  * { box-sizing: border-box }
+  body {
+    margin: 0; display: grid; place-items: center; height: 100vh; height: 100dvh;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    background: radial-gradient(ellipse at 50% 105%, #55231c88, transparent 46%),
+                radial-gradient(ellipse at center, #134448, #041a20 70%, #020e13);
+    color: #ffe5ad; font: 15px system-ui, sans-serif;
+  }
+  main {
+    position: relative; aspect-ratio: 3/4;
+    width: min(100%, 73vh);
+    width: min(100%, (100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * .73);
+    overflow: hidden; border-radius: clamp(10px, 2vmin, 18px);
+    box-shadow: 0 0 0 1px #ffcf732b, 0 16px 68px #0009;
+  }
+  video { width: 100%; height: 100%; display: block; object-fit: cover }
+  button, a {
+    color: inherit; font: inherit; cursor: pointer; touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button {
+    padding: 0; position: absolute; border-radius: 99px; background: #01161ed6;
+    border: 1px solid #ffdb8559; display: grid; place-items: center;
+  }
+  button:focus-visible, a:focus-visible { outline: 2px solid #fff2c0; outline-offset: 3px }
+  svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round }
+  #sound { top: 2%; right: 3%; width: 42px; height: 42px; opacity: .78 }
+  #sound:hover, #sound:focus-visible { opacity: 1 }
+  #sound[aria-pressed="true"] .waves, #sound[aria-pressed="false"] .cross { display: none }
+  #action { left: 50%; transform: translate(-50%, -50%); min-height: 44px; min-width: 44px }
+  #action span { display: none; align-items: center; gap: 7px; white-space: nowrap }
+  [data-state="cover"] #action {
+    top: 86.07%; width: 23.36%; aspect-ratio: 1; background: none; border: none;
+    box-shadow: 0 0 22px #ffbf5277, inset 0 0 0 2px #fff2b9;
+  }
+  [data-state="cover"] #action::before, [data-state="cover"] #action::after {
+    content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+  }
+  [data-state="cover"] #action::before { border: 1px solid #fff0a6; animation: ripple 2.3s ease-out infinite }
+  [data-state="cover"] #action::after {
+    background: conic-gradient(from 60deg, transparent 68%, #fffce5 87%, transparent 94%);
+    mask: radial-gradient(closest-side, transparent 93%, black 96%);
+    animation: orbit 3.5s linear infinite;
+  }
+  @keyframes ripple { from { opacity: .9 } to { transform: scale(1.32); opacity: 0 } }
+  @keyframes orbit { to { transform: rotate(360deg) } }
+  @media (prefers-reduced-motion: reduce) {
+    [data-state="cover"] #action::before, [data-state="cover"] #action::after { animation: none }
+  }
+  [data-state="playing"] #action { inset: 0; transform: none; width: 100%; height: 100%; border-radius: inherit; border: none; background: none; outline-offset: -3px }
+  [data-state="paused"] #action { top: 50%; width: 60px; height: 60px }
+  [data-state="ended"] #action { top: calc(100% - 40px); padding: 0 18px; letter-spacing: .1em }
+  [data-state="paused"] #action .resume, [data-state="ended"] #action .replay { display: flex }
+  [data-state="error"] button, [hidden] { display: none !important }
+  #error { position: absolute; bottom: 0; width: 100%; text-align: center; padding: 24px 8px; margin: 0; background: #021a22ed }
+  #error a { display: inline-block; margin-left: 10px; text-underline-offset: 4px }
+</style>
+</head>
+<body>
+<main data-state="cover" aria-label="长安有余红包">
+  <video controls playsinline webkit-playsinline preload="auto" poster="poster.jpg" src="opening.mp4" aria-label="锦鲤鱼灯游过西安钟楼"></video>
+  <button id="action" hidden aria-label="开红包">
+    <span class="resume"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4L20 12L6 20Z" fill="currentColor"/></svg></span>
+    <span class="replay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v6h6M4 11a8.4 8.4 0 1 1 1.2 6"/></svg>再看一次</span>
+  </button>
+  <button id="sound" hidden aria-label="静音" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M3 9h4l5-4v14l-5-4H3Z"/>
+      <path class="waves" d="M15.5 9a5 5 0 0 1 0 6M18.5 5.5a9.4 9.4 0 0 1 0 13"/>
+      <path class="cross" d="M16 9.5l5 5m0-5l-5 5"/>
+    </svg>
+  </button>
+  <p id="error" role="alert" hidden>当前浏览器无法播放<a download="长安有余.mp4">保存视频</a></p>
+</main>
+<script>
+  const card = document.querySelector('main');
+  const film = card.querySelector('video');
+  const action = document.querySelector('#action');
+  const sound = document.querySelector('#sound');
+  const fallback = document.querySelector('#error');
+  const labels = {cover: '开红包', playing: '暂停', paused: '继续播放', ended: '再看一次'};
+  function show(state) {
+    card.dataset.state = state;
+    if (state === 'error') {
+      fallback.querySelector('a').href = film.src;
+      fallback.hidden = false;
+    } else {
+      action.setAttribute('aria-label', labels[state]);
+    }
+  }
+  async function toggle() {
+    if (!film.paused) return film.pause();
+    if (film.ended) film.currentTime = 0;
+    try {
+      await film.play();
+    } catch (err) {
+      if (err.name === 'AbortError') return;
+      if (err.name === 'NotAllowedError' && !film.muted) {
+        film.muted = true;
+        return toggle();
+      }
+      show('error');
+    }
+  }
+  film.controls = false;
+  sound.hidden = action.hidden = false;
+  film.addEventListener('playing', () => show('playing'));
+  film.addEventListener('pause', () => { if (!film.ended && !film.error) show('paused'); });
+  film.addEventListener('ended', () => show('ended'));
+  film.addEventListener('error', () => show('error'));
+  film.addEventListener('volumechange', () => sound.setAttribute('aria-pressed', String(film.muted)));
+  action.addEventListener('click', toggle);
+  sound.addEventListener('click', () => { film.muted = !film.muted; });
+  document.addEventListener('keydown', event => {
+    if (event.repeat || event.altKey || event.ctrlKey || event.metaKey ||
+        event.target !== document.body || card.dataset.state === 'error') return;
+    if (event.key === ' ' || event.key === 'Enter') {
+      event.preventDefault();
+      toggle();
+    }
+  });
+  if (film.error) show('error');
+</script>
+</body>
+</html>

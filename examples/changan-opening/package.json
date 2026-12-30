@@ -1,0 +1,10 @@
+{
+  "name": "changan-opening",
+  "private": true,
+  "scripts": {
+    "render": "python3 -B foley.py foley.wav && node render.cjs build foley.wav"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "0.1.100"
+  }
+}

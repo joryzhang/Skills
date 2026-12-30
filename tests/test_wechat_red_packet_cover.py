@@ -1,4 +1,4 @@
-"""End-to-end checks for the cover CLI using only generated images."""
+"""Check the cover CLI and the finished artwork shipped with the skill."""
 
 import os
 import random
@@ -7,12 +7,31 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from zipfile import ZipFile
 
 from PIL import Image, ImageChops
 
 
-TOOL = Path(__file__).resolve().parents[1] / "skills/wechat-red-packet-cover/scripts/cover_tool.py"
+ROOT = Path(__file__).resolve().parents[1]
+SKILL = ROOT / "skills/wechat-red-packet-cover"
+TOOL = SKILL / "scripts/cover_tool.py"
 SIZE = (957, 1278)
+
+
+class CoverAssetTest(unittest.TestCase):
+    def test_finished_covers_ship_unmodified(self):
+        covers = sorted((SKILL / "assets/covers").glob("*.jpg"))
+        self.assertTrue(covers)
+        with ZipFile(ROOT / "dist" / f"{SKILL.name}.skill") as bundle:
+            for cover in covers:
+                with self.subTest(cover=cover.name):
+                    entry = cover.relative_to(SKILL.parent).as_posix()
+                    self.assertEqual(bundle.read(entry), cover.read_bytes())
+                    self.assertLessEqual(cover.stat().st_size, 500_000)
+                    with Image.open(cover) as image:
+                        image.load()
+                        self.assertEqual((image.format, image.mode, image.size), ("JPEG", "RGB", SIZE))
+                        self.assertEqual(image.getexif().get(274, 1), 1)
 
 
 class CoverToolTest(unittest.TestCase):
@@ -119,6 +138,28 @@ class CoverToolTest(unittest.TestCase):
         self.cli("preview", self.source, too_long, "--greeting", "福" * 200,
                  success=False, needs_font=True)
         self.assertFalse(too_long.exists())
+
+    def test_seal_only_changes_avatar(self):
+        cover = SKILL / "assets/covers/xian-changan.jpg"
+        plain = self.root / "plain.png"
+        sealed = self.root / "sealed.png"
+        self.cli("preview", cover, plain, needs_font=True)
+        self.cli("preview", cover, sealed, "--seal", "安", needs_font=True)
+        with Image.open(plain) as first, Image.open(sealed) as second:
+            changes = ImageChops.difference(first, second).getbbox()
+            self.assertIsNotNone(changes)
+            self.assertLessEqual(changes[3], 130)
+            self.assertLessEqual(changes[2] - changes[0], 78)
+
+    def test_seal_rejects_multiple_characters_and_avatar_conflict(self):
+        Image.new("RGB", SIZE, "teal").save(self.source)
+        output = self.root / "invalid.png"
+        self.cli("preview", self.source, output, "--seal", "安", "--avatar", self.source,
+                 success=False)
+        for invalid in ("长安", " ", ""):
+            self.cli("preview", self.source, output, "--seal", invalid, success=False,
+                     needs_font=True)
+        self.assertFalse(output.exists())
 
     def test_invalid_arguments(self):
         Image.new("RGB", SIZE, "teal").save(self.source)

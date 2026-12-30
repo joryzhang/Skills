@@ -95,13 +95,30 @@ def fit_label(text, font, size, max_width):
     raise ValueError("Nickname or greeting is too long for this preview")
 
 
-def draw_header(image, name, greeting, avatar, font):
+def seal_avatar(text, font):
+    """Typeset a single gold character on a cinnabar seal for the mockup."""
+    if len(text) != 1 or not text.isprintable() or text.isspace():
+        raise ValueError("A seal must contain one visible character")
+    seal = Image.new("RGBA", (312, 312), "#ae2619")
+    draw = ImageDraw.Draw(seal)
+    draw.ellipse((3, 3, 308, 308), outline="#f9cb7b", width=9)
+    draw.ellipse((22, 22, 289, 289), outline="#edaa55", width=3)
+    face = ImageFont.truetype(font, 184)
+    x0, y0, x1, y1 = face.getbbox(text)
+    draw.text((156 - (x0 + x1) / 2, 156 - (y0 + y1) / 2), text,
+              font=face, fill="#ffe1a0")
+    return seal.resize((78, 78), Image.Resampling.LANCZOS)
+
+
+def draw_header(image, name, greeting, avatar, font, seal):
     w = image.width
     name_font = fit_label(name, font, 40, w - 196)
     greeting_font = fit_label(greeting, font, 44, w - 96)
     left = round((w - 78 - (20 + name_font.getlength(name) if name else 0)) / 2)
     photo = Image.new("RGBA", (78, 78), "#ffebc6")
-    if avatar:
+    if seal is not None:
+        photo = seal_avatar(seal, font)
+    elif avatar:
         with Image.open(avatar) as original:
             photo = ImageOps.fit(ImageOps.exif_transpose(original).convert("RGBA"), photo.size,
                                  method=Image.Resampling.LANCZOS)
@@ -154,7 +171,7 @@ def draw_pocket(image, font):
                           dest=(0, top))
 
 
-def preview(source, target, name, greeting, font, avatar=None, force=False):
+def preview(source, target, name, greeting, font, avatar=None, force=False, seal=None):
     check_output(target, force, source, avatar)
     if Path(target).suffix.lower() != ".png":
         raise ValueError("Preview output must end in .png")
@@ -163,7 +180,7 @@ def preview(source, target, name, greeting, font, avatar=None, force=False):
         raise ValueError("No Chinese font found. Supply --font /path/to/chinese-font.ttf")
     image = load_cover(source).convert("RGBA")
     w, h = image.size
-    draw_header(image, name, greeting, avatar, selected_font)
+    draw_header(image, name, greeting, avatar, selected_font, seal)
     draw_pocket(image, selected_font)
     info = PngInfo()
     info.add_text(PREVIEW_TAG, "1")
@@ -182,7 +199,9 @@ def main():
         command.add_argument("input")
         command.add_argument("output")
         command.add_argument("--force", action="store_true", help="Replace an existing output file")
-    prev.add_argument("--avatar", help="Local avatar image for the preview only")
+    portrait = prev.add_mutually_exclusive_group()
+    portrait.add_argument("--avatar", help="Local avatar image for the preview only")
+    portrait.add_argument("--seal", help="One character for a red and gold seal avatar")
     prev.add_argument("--name", default="微信用户")
     prev.add_argument("--greeting", default="恭喜发财，大吉大利")
     prev.add_argument("--font")
@@ -191,7 +210,8 @@ def main():
         if args.command == "export":
             export(args.input, args.output, args.force)
         else:
-            preview(args.input, args.output, args.name, args.greeting, args.font, args.avatar, args.force)
+            preview(args.input, args.output, args.name, args.greeting, args.font,
+                    avatar=args.avatar, force=args.force, seal=args.seal)
     except (ValueError, OSError, Image.DecompressionBombError) as exc:
         parser.exit(1, f"Error: {exc}\n")
 

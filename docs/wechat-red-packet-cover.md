@@ -2,6 +2,24 @@
 
 [下载技能包](../dist/wechat-red-packet-cover.skill) · [安装与本地命令](../skills/wechat-red-packet-cover/README.md) · [36 款风格目录](../skills/wechat-red-packet-cover/references/styles.md)
 
+## 西安 · 长安有余
+
+一盏朱红锦鲤鱼灯，从钟楼上空游过满月。尾鳍上的金线牡丹和街边宫灯相呼应。画面将钟楼、城墙和上元灯市组合在一起，取“年年有余，岁岁长安”的寓意。
+
+| [保存无字封面 JPEG](../skills/wechat-red-packet-cover/assets/covers/xian-changan.jpg) | [查看模拟效果 PNG](assets/wechat-red-packet-cover/xian-changan-preview.png) |
+| --- | --- |
+| ![锦鲤鱼灯与西安钟楼](../skills/wechat-red-packet-cover/assets/covers/xian-changan.jpg) | ![配安字印章和一岁一长安祝福语的模拟预览](assets/wechat-red-packet-cover/xian-changan-preview.png) |
+
+技能包内已附左图，尺寸为 957 × 1278 像素，文件大小为 446,369 字节。直接使用这份 JPEG 即可。右图仅用于查看遮挡效果，昵称、印章和祝福语由脚本叠加。微信实际展示以平台为准。
+
+在仓库根目录运行以下命令即可换一枚印章或一行祝福。示例使用 Noto Serif CJK Bold 字体，可通过 `--font` 指定本地字体文件。
+
+```bash
+python3 skills/wechat-red-packet-cover/scripts/cover_tool.py preview \
+  skills/wechat-red-packet-cover/assets/covers/xian-changan.jpg xian-preview.png \
+  --seal '安' --name '长安灯市' --greeting '一岁一长安'
+```
+
 ## 10 号风格示例 · 蜡笔招财猫
 
 > 用 $wechat-red-packet-cover 画一只招手的橘猫，抱着金元宝，四周有柑橘和梅花。用红色蜡笔质感作背景，顶部留白，不加字。先给我看原图。

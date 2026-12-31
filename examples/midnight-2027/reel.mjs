@@ -6,7 +6,8 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { fileURLToPath } from 'node:url';
 import { createCanvas, GlobalFonts, loadImage } from '@napi-rs/canvas';
-import { TAU, bell, sm, lim, grad, disc, sparkle, range, rng, scenes, mod, mix } from './src/common.mjs';
+import { TAU, bell, sm, lim, grad, disc, range, rng, scenes, mod, mix } from './src/common.mjs';
+import { glint } from './src/foil.mjs';
 const here = fileURLToPath(new URL('.', import.meta.url));
 const args = process.argv.slice(2);
 const option = (flag, defaultValue) =>
@@ -122,7 +123,7 @@ function flare(x, y, k, t) {
   c.save();
   c.globalCompositeOperation = 'lighter';
   light(x, y, k * 4.64, '#ffb63b', 0.58);
-  sparkle(c, x, y, k, '#fff9c5', t);
+  glint(c, x, y, k, '#fff9c5', t);
   c.restore();
 }
 function paper(key) {
@@ -202,7 +203,7 @@ function heavens(t) {
     disc(c, x, y, 0.93 + 1.63 * s, '#ffd78e');
     if (d > 0.78) {
       light(x, y, 23 * s, '#ff9538', 0.75);
-      sparkle(c, x, y, 8 * d, '#fff6ba', t * 0.6);
+      glint(c, x, y, 8 * d, '#fff6ba', t * 0.6);
     }
   }
   c.restore();
@@ -288,7 +289,7 @@ function pocket(t) {
       if (x0 < 50 || x0 > 1030 || y0 < 242) continue;
       light(x0, y0, 28, '#fcca31', 0.72);
       disc(c, x0, y0, 1.93, '#fffbdc');
-      if (j % 6 === 0) sparkle(c, x0, y0, 12, '#ffed98', t);
+      if (j % 6 === 0) glint(c, x0, y0, 12, '#ffed98', t);
     }
     c.restore();
   }
@@ -390,8 +391,8 @@ function frame(t) {
 }
 
 // Each cue starts where the preceding wipe is half-way across the frame.
-// The whale gets the whole three-second count. The four images come back
-// together at the end, each using an independent section of its own negative.
+// Keep the full breach in one take. All four scenes return at the end,
+// each using an independent section of its own negative.
 const changes = [
   [0, 'rabbit', 0],
   [2.56, 'lion', 1.22],
@@ -479,7 +480,7 @@ async function montage(cue, t) {
     if (dx < 0 || dx > 1080 || dy < 230 || dy > 1570) continue;
     disc(c, dx, dy, 1.74 + 1.05 * sin(i), '#fffadb');
     if (i % 9 === 0) light(dx, dy, 64, '#ffda35', 0.48);
-    if (i % 13 === 5) sparkle(c, dx, dy, 19, '#fff7cf', t);
+    if (i % 13 === 5) glint(c, dx, dy, 19, '#fff7cf', t);
   }
   c.restore();
 }
@@ -491,8 +492,7 @@ function tail(t, cue) {
   c.save();
   c.globalAlpha = u;
   if (!midnight) {
-    const seconds = 50 + Math.floor(t);
-    title('23:59:' + seconds, x, y, 97, 9, metallic(c, y, 97), 'P052');
+    title('2027', x, y, 126, 16, metallic(c, y, 116), 'P052');
   } else {
     const key = (cue.progress < 0.5 ? cue.previous : cue.current)[1];
     const second = { rabbit: '灯火可亲', train: '一路有光', lion: '喜乐常在', whale: '所愿皆可达' };
@@ -510,26 +510,22 @@ function tail(t, cue) {
     );
   }
   c.restore();
-  const angular = lim(t / 10);
+  // A pair of fine rules and a single glint under both the year and the wish.
   c.save();
   c.translate(x, 1812);
-  c.lineWidth = 1.6;
-  for (let i = -30; i <= 30; i++) {
-    const d = 11.7 * i;
-    const h = i % 5 === 0 ? 14 : 6;
-    const a = (i + 30) / 60;
-    const m = a <= angular;
-    c.globalAlpha = (m ? 0.93 : 0.41) * sm(31, 21, abs(i));
-    c.fillStyle = m ? '#ffe198' : '#fab85f';
-    c.fillRect(d, -h * 0.5, 1.92, h);
+  for (const sign of [-1, 1]) {
+    c.save();
+    c.scale(sign, 1);
+    const shine = grad(c, 39, 0, 360, 0, ['#fff0b5', '#f9c360b7', '#f1a35000']);
+    c.fillStyle = shine;
+    c.fillRect(46, -0.6, 319, 1.9);
+    c.fillRect(87, 7, 191, 1.1);
+    disc(c, 32, 0, 2.9, '#ffedac');
+    disc(c, 71, 7, 1.9, '#ffdf83');
+    c.restore();
   }
-  c.globalAlpha = 1;
-  const p = 351 * (2 * angular - 1);
-  if (!midnight) flare(p, 0, 14, 0);
-  else {
-    light(0, 0, 124, '#fc8a1c', 0.32 + 0.16 * sin(1.96 * t));
-    flare(0, 0, 14 + 4 * sin(2.78 * t), 0);
-  }
+  light(0, 0, 124, '#fc8a1c', 0.32 + 0.16 * sin(1.96 * t));
+  flare(0, 0, 14 + 4 * sin(2.78 * t), 0);
   c.restore();
 }
 async function render(t) {
@@ -559,8 +555,8 @@ async function render(t) {
     c.restore();
   }
 }
-// Greeting stationery uses the separate art masters. This keeps all time
-// readouts, movie captions and opening controls out of the printed area.
+// Greeting stationery uses the separate art masters so the printed area
+// stays free of movie captions and opening controls.
 async function greetingCards() {
   const dir = path.join(output, 'cards');
   fs.mkdirSync(dir, { recursive: true });

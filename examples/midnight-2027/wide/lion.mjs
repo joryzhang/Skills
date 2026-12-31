@@ -1,7 +1,7 @@
 // A drum as wide as the gate. Two scrolls unroll independently and settle
 // under their spindle weight. Their lettering follows the paper surface.
 import { cinema as dance } from '../src/lion.mjs';
-import { write, number, countdown } from '../src/time.mjs';
+import { write, number } from '../src/time.mjs';
 import { sm, bell, grad, halo, disc, sparkle, TAU, lightDust } from '../src/common.mjs';
 import { W, H, drift, edges, plate } from './frame.mjs';
 const { sin, cos, abs, exp } = Math;
@@ -129,9 +129,6 @@ export async function cinema(scale, actor, back) {
     c.restore();
     for (const side of [-1, 1]) {
       scroll(c, t, side, pose.hit, c.clean);
-      if (!c.clean) {
-        countdown(c, t, 1152 + side * 808, 551, 117, 'lion');
-      }
       lightDust(c, t, 1152 + side * 754, 973, 669, 602 + side, 0.36 + 0.49 * pose.hit, '#fca331', 66);
     }
     drum(c, t, pose.hit, c.clean);

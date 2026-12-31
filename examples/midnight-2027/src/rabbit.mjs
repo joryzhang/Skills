@@ -18,7 +18,7 @@ import {
   sparkle,
 } from './common.mjs';
 import { V, D, stage, dome, hill, matte, joint, pivot, world, axis } from './volume.mjs';
-import { countdown, wish } from './time.mjs';
+import { wish } from './time.mjs';
 import { pyro } from './sparks.mjs';
 
 const { sin, cos, abs, max, min, sqrt, exp } = Math;
@@ -436,7 +436,6 @@ export async function cinema(width, plate, back, scope = null) {
     if (!scope) {
       c.drawImage(edges, 0, 0, W, H);
       snow(c, t, { wind: -23, speed: 0.74, opacity: 0.47, front: true });
-      countdown(c, t, 211, 280, 105, 'rabbit');
       wish(c, t, 304, 182, 399, '岁岁有你', 0, 1.18);
     }
     return {

@@ -209,6 +209,20 @@ def bounds(page):
     assert media and media["x"] > 0 and media["y"] > 0 and media["y"] + media["height"] < h
 
 
+def check_highlight_layout(page):
+    assert page.locator(".date").is_visible()
+    assert page.locator(".date").text_content() == "2027"
+    assert page.locator("#skip").is_visible()
+    assert page.evaluate("""() => {
+        const rect = id => document.querySelector(id).getBoundingClientRect();
+        const stamp = rect('.stamp'), actions = rect('.actions');
+        const note = rect('#hint'), button = rect('#skip');
+        return stamp.right + 4 <= actions.left && note.right + 4 <= button.left &&
+               button.bottom <= innerHeight + 1 && button.height >= 43 &&
+               note.height <= rect('footer').height + 1;
+    }""")
+
+
 def preload(page):
     page.wait_for_function(
         """() => document.getElementById('poster').naturalWidth>0
@@ -231,7 +245,19 @@ def run_movie(page, name, seek=True, high=False, downloads=None):
     wait = page.wait_for_function
     preload(page)
     assert page.locator("#title").text_content() == TITLES[name][0]
-    assert ("23:59:50" in page.locator("#hint").text_content()) == (name != "spring")
+    assert page.locator("#hint").text_content().strip()
+    assert (
+        page.locator("#jumpLabel").text_content()
+        == {
+            "rabbit": "看满城烟花",
+            "lion": "看醒狮拜年",
+            "whale": "看鲸跃出海",
+            "train": "看漫天流星",
+            "spring": "看白鹤衔梅",
+        }[name]
+    )
+    assert "2027" in page.locator(".edition").text_content()
+    assert not re.search(r"23:59|倒数|倒计时", page.locator("body").inner_text())
     assert page.locator("#save").get_attribute("download") == TITLES[name][0] + ".jpg"
     w, h, d = page.evaluate("() => [movie.videoWidth,movie.videoHeight,movie.duration]")
     assert (w, h) == ((1080, 1440) if high else (720, 960)) and abs(d - 18) < 0.0011
@@ -412,6 +438,7 @@ def interactive(out, names, full, screens):
             assert base64.b64encode((out / "phone" / (name + ".mp4")).read_bytes()).decode() in data
             page.set_content(data)
             run_movie(page, name, seek=True, downloads=out)
+            check_highlight_layout(page)
             page.close()
         if full:
             page = context.new_page()
@@ -458,12 +485,37 @@ def interactive(out, names, full, screens):
                 page.keyboard.press("ArrowRight")
                 preload(page)
                 bounds(page)
-            page.locator("#skip").click()
-            page.wait_for_function("() => !movie.paused && movie.currentTime>=6.6")
-            page.keyboard.press("Escape")
-            page.wait_for_function("()=>document.body.dataset.view==='cover'")
-            if screens:
-                page.screenshot(path=screens / "desktop.jpg", quality=93)
+                if w <= h:
+                    check_highlight_layout(page)
+            for w, h in [(320, 568), (390, 844), (1440, 900)]:
+                page.set_viewport_size(dict(width=w, height=h))
+                for i, start in enumerate([9.22, 9.17, 6.61, 9.01, 5.81]):
+                    page.locator(".choice").nth(i).click()
+                    preload(page)
+                    bounds(page)
+                    check_highlight_layout(page)
+                    page.locator("#skip").click()
+                    page.wait_for_function(
+                        """() => document.body.dataset.view==='live' &&
+                           !movie.paused && !movie.seeking && movie.currentTime>0"""
+                    )
+                    position = page.evaluate("movie.currentTime")
+                    assert start - 0.02 <= position < start + 3, (i, position)
+                    page.keyboard.press("Escape")
+                    page.wait_for_function("()=>document.body.dataset.view==='cover'")
+                print("Highlight playback OK", w, h, flush=True)
+                if screens:
+                    page.screenshot(
+                        path=screens / ("desktop.jpg" if w > 760 else f"mobile-{w}.jpg"), quality=93
+                    )
+            # Cancel even while the decoder is still seeking to a highlight.
+            page.evaluate("""() => {
+                document.getElementById('skip').click();
+                window.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape'}));
+            }""")
+            page.wait_for_function("() => movie.paused && !movie.seeking")
+            assert page.evaluate("""() => document.body.dataset.view==='cover' &&
+                 movie.currentTime < 0.01 && document.activeElement.id==='open'""")
             page.close()
         context.close()
         if full:

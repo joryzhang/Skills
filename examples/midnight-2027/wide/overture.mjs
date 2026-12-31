@@ -16,7 +16,7 @@ import { W, H } from './frame.mjs';
 import { sm, TAU, rng, range, lim, disc, sparkle } from '../src/common.mjs';
 
 // First output frame, shot, in-point in that shot, transition half-width.
-// The 3, 2, 1 stay on a single horizon. White spray gives way to the
+// Keep the whole breach on a single horizon. White spray gives way to
 // fireworks over Xi'an, then one flower becomes the sun in the paper sky.
 const cuts = [
   [0, 'rabbit', 0, 0],

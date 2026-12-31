@@ -742,10 +742,12 @@
           letter-spacing: 0.14em;
         }
         .date {
-          display: none;
+          color: var(--metal);
+          font-size: 14px;
+          letter-spacing: 0.12em;
         }
         .ears {
-          display: none;
+          height: 14px;
         }
         .flower {
           width: 27px;
@@ -845,15 +847,38 @@
           outline-offset: 3px;
         }
         footer {
-          justify-content: center;
+          gap: 10px;
+          opacity: 1;
           border: 0;
           height: clamp(45px, 6.4dvh, 61px);
           font-size: 11px;
           letter-spacing: 0.043em;
         }
-        .edition,
-        #skip {
+        .edition {
           display: none;
+        }
+        #hint {
+          opacity: 0.8;
+        }
+        #skip {
+          flex: none;
+          font-size: 12px;
+          letter-spacing: 0.055em;
+        }
+      }
+      @media (max-width: 354px) {
+        .stamp {
+          gap: 5px;
+          font-size: 14px;
+        }
+        .date {
+          font-size: 13px;
+        }
+        .actions {
+          gap: 8px;
+        }
+        footer {
+          letter-spacing: 0;
         }
       }
       @media (max-width: 760px) and (max-height: 736px) {
@@ -876,7 +901,7 @@
           margin-top: 6px;
         }
         footer {
-          height: 35px;
+          height: 44px;
         }
         #poem {
           display: none;
@@ -1123,9 +1148,9 @@
         </section>
       </main>
       <footer>
-        <span class="edition">2026　✧　2027</span><span id="hint">23:59:50 开始播放，第 10 秒迎接新年</span>
+        <span class="edition">✧　2027　✧</span><span id="hint"></span>
         <button class="small" id="skip">
-          <span id="jumpLabel">直接看倒数</span><svg viewBox="0 0 20 20"><path d="M2 10h15m-5-5 5 5-5 5" /></svg>
+          <span id="jumpLabel"></span><svg viewBox="0 0 20 20"><path d="M2 10h15m-5-5 5 5-5 5" /></svg>
         </button>
       </footer>
     </div>
@@ -1134,6 +1159,13 @@
         'use strict';
         const stories = /*STORIES*/;
         const pick = (id) => document.getElementById(id);
+        const highlights = {
+          rabbit: ['看满城烟花', 9.22, '长安灯火，岁岁有你。'],
+          lion: ['看醒狮拜年', 9.17, '金狮抬头，好事连连。'],
+          whale: ['看鲸跃出海', 6.61, '愿你心向远方，山海皆可越。'],
+          train: ['看漫天流星', 9.01, '愿你一路有光，奔向春天。'],
+          spring: ['看白鹤衔梅', 5.81, '愿新年的第一阵风，捎来一枝梅。'],
+        };
         const movie = pick('movie'),
           scrub = pick('scrub'),
           body = document.body;
@@ -1215,11 +1247,9 @@
           selected = i;
           const item = stories[i];
           body.dataset.story = item.name;
-          const morning = item.name === 'spring';
-          pick('hint').textContent = morning
-            ? '愿新年的第一阵风，捎来一枝梅。'
-            : '23:59:50 开始播放，第 10 秒迎接新年';
-          pick('jumpLabel').textContent = morning ? '看白鹤衔梅' : '直接看倒数';
+          const [label, , hint] = highlights[item.name];
+          pick('hint').textContent = hint;
+          pick('jumpLabel').textContent = label;
           if (lastSource.startsWith('blob:')) URL.revokeObjectURL(lastSource);
           lastSource = source(item.film);
           movie.src = lastSource;
@@ -1255,7 +1285,8 @@
             await movie.play();
             if (job !== version) return;
             // Reduced motion can hide the opener synchronously and clear focus.
-            const transfer = document.activeElement === pick('open');
+            const transfer =
+              document.activeElement === pick('open') || (opening && document.activeElement === pick('skip'));
             enter(true);
             updateProgress();
             if (transfer) pick('pause').focus({ preventScroll: true });
@@ -1278,7 +1309,7 @@
         pick('open').onclick = () => play(0);
         pick('pause').onclick = pick('play').onclick = toggle;
         pick('replay').onclick = () => play(0);
-        pick('skip').onclick = () => play(body.dataset.story === 'spring' ? 5.81 : 6.61);
+        pick('skip').onclick = () => play(highlights[stories[selected].name][1]);
         pick('close').onclick = home;
         pick('sound').onclick = () => {
           movie.muted = !movie.muted;
@@ -1315,7 +1346,7 @@
         });
         window.addEventListener('keydown', (e) => {
           if (e.repeat) return;
-          if (e.key === 'Escape' && body.dataset.view === 'live') {
+          if (e.key === 'Escape' && (busy || body.dataset.view === 'live')) {
             home();
             pick('open').focus();
             return;

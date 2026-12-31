@@ -2,7 +2,7 @@
 // locomotive lead the frame while respecting the speed of each axle.
 import * as T from 'three';
 import { rad, curve, range } from '../src/common.mjs';
-import { countdown, wish } from '../src/time.mjs';
+import { wish } from '../src/time.mjs';
 import { paints, carriage, engine } from '../src/rail-kit.mjs';
 import { viaduct, rail, move, yaw, mileage } from '../src/viaduct.mjs';
 import { steam, meetStars, lantern } from '../src/journey.mjs';
@@ -80,7 +80,6 @@ export async function cinema(scale, unused, back) {
     lantern(c, t, lamp, badge, gun, train, cars, at);
     flakes(c, t, true, 1.71, 0.94);
     edges(c, '#160931', 0.38);
-    if (!c.clean) countdown(c, t, 295, 206, 123, 'train');
     if (!c.clean) wish(c, t, 363, 161, 453, '下一站，春天', 3, 0.52);
     return { lamp, gun, badge };
   };

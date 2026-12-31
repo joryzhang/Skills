@@ -20,7 +20,7 @@ import {
   lightDust,
 } from './common.mjs';
 import { axis, V, joint, pivot, stage, dome, hill, matte, world } from './volume.mjs';
-import { countdown, wish } from './time.mjs';
+import { wish } from './time.mjs';
 const { sin, cos, abs, sqrt, max, min, exp, PI } = Math;
 // The front performer dips hips before every step, then straightens the arms.
 // Translate the rear of the costume on a delayed path under the arch.
@@ -588,7 +588,6 @@ export async function cinema(width, photo, back, view = null) {
     streamers(c, bits, t, true);
     if (!view) {
       c.drawImage(edges, 0, 0, W, H);
-      countdown(c, t, 543, 166, 108, 'lion');
       wish(c, t, 543, 105, 354, '好事连连', 2, 1.32);
     }
     return { mirror: facePoint, crown: spark, open: 25 - closure, hit, jump };

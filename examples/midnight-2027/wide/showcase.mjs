@@ -4,105 +4,77 @@ import { createCanvas, GlobalFonts, loadImage } from '@napi-rs/canvas';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { W, H } from './frame.mjs';
-import { rng, disc, line, sparkle, grad, TAU } from '../src/common.mjs';
+import { rng, disc, line, grad, TAU } from '../src/common.mjs';
+import { glint } from '../src/foil.mjs';
 const out = resolve(process.argv[2]);
 mkdirSync(join(out, 'scope'), { recursive: true });
 GlobalFonts.register(readFileSync(new URL('../art/letter.woff', import.meta.url)), 'Brush');
-function clockface(c, x, y, r) {
+// Long-exposure sparks follow arcing trails. A few scattered flashes light up the tips.
+function blossom(c, x, y, radius, seed, colors) {
+  const r = rng(seed);
   c.save();
   c.translate(x, y);
-  const gold = grad(c, -r, -r, r, r, [
-    '#7e4b30',
-    '#f9b958',
-    '#fffadb',
-    '#ffa843',
-    '#b86c22',
-    '#fff0b5',
-  ]);
-  const circle = (s, w, a) => {
-    c.globalAlpha = a;
-    c.strokeStyle = gold;
-    c.lineWidth = w;
-    c.beginPath();
-    c.arc(0, 0, s * r, 0, TAU);
-    c.stroke();
-  };
-  for (const [s, w, a] of [
-    [1.43, 1, 0.54],
-    [1.35, 2, 0.39],
-    [1.23, 3, 0.51],
-    [1.216, 1, 0.79],
-    [1.057, 1, 0.49],
-    [1, 4, 0.96],
-    [0.984, 2, 0.45],
-    [0.8, 1.4, 0.6],
-    [0.77, 1, 0.28],
-  ])
-    circle(s, w, a);
-  c.save();
-  for (let i = 0; i < 240; i++) {
-    const main = i % 20 === 0;
-    c.fillStyle = gold;
-    c.globalAlpha = main ? 0.89 : 0.61;
-    const d = main ? 27 : i % 4 === 0 ? 17 : 8;
-    c.fillRect(-1, -1.203 * r, main ? 4 : 2, d);
-    if (main) {
-      sparkle(c, 0, -1.09 * r, 16, gold);
-      c.beginPath();
-      c.moveTo(-9, -0.922 * r);
-      c.lineTo(0, -0.971 * r);
-      c.lineTo(9, -0.922 * r);
-      c.lineTo(0, -0.814 * r);
-      c.closePath();
-      c.fill();
-    } else if (i % 4 === 0) disc(c, 0, -0.925 * r, 3.6, gold);
-    c.rotate(TAU / 240);
-  }
-  c.restore();
-  for (const [angle, size, width] of [
-    [-0.004, 0.69, 19],
-    [-0.22, 0.82, 8],
-  ]) {
-    c.save();
-    c.rotate(angle);
-    c.fillStyle = gold;
-    c.beginPath();
-    c.moveTo(0, 51);
-    c.lineTo(-width, 0);
-    c.lineTo(0, -size * r);
-    c.lineTo(width, 0);
-    c.closePath();
-    c.fill();
-    c.restore();
-  }
-  line(
-    c,
-    [
-      [4, -47],
-      [-67, 302],
-    ],
-    '#f7aa55',
-    2,
-  );
-  disc(c, 0, 0, 31, gold);
-  disc(c, 0, 0, 20, '#3f1917');
-  disc(c, 0, 0, 12, gold);
+  c.scale(radius, radius);
   c.globalCompositeOperation = 'lighter';
-  for (const [X, Y, radius] of [
-    [0, -1.09 * r, 124],
-    [0, 0, 69],
-    [-0.54 * r, 0.94 * r, 61],
-  ]) {
-    const a = c.createRadialGradient(X, Y, 1, X, Y, radius);
-    a.addColorStop(0, '#fff6b6');
-    a.addColorStop(0.13, '#ff9b41a6');
-    a.addColorStop(1, '#ff9b3d00');
-    disc(c, X, Y, radius, a);
-    sparkle(c, X, Y, 0.75 * radius, '#fff5cb');
+  const bloom = (x, y, radius, ink, strength) => {
+    const light = c.createRadialGradient(x, y, 0, x, y, radius);
+    light.addColorStop(0, ink);
+    light.addColorStop(0.19, ink + '60');
+    light.addColorStop(0.54, ink + '20');
+    light.addColorStop(1, ink + '00');
+    c.globalAlpha = strength;
+    disc(c, x, y, radius, light);
+  };
+  bloom(0, 0, 1.54, colors[0], 0.55);
+  c.lineCap = 'round';
+  for (let i = 0; i < 258; i++) {
+    const a = ((i + r()) * TAU) / 258,
+      bias = r() * 2 - 1;
+    const d = Math.sqrt(1 - bias * bias) * (0.73 + 0.36 * r());
+    const u = d * Math.cos(a),
+      v = d * Math.sin(a),
+      curl = (r() - 0.5) * 0.065;
+    const droop = 0.12 + 0.23 * r();
+    const path = (t) => [u * t + curl * t * t, v * t + droop * t * t * t];
+    const col = colors[1 + (i % 3)],
+      w = 0.0017 + 0.0039 * r(),
+      alpha = 0.22 + 0.78 * r();
+    const [tx, ty] = path(1);
+    const trail = c.createLinearGradient(0, 0, tx, ty);
+    trail.addColorStop(0, colors[0] + '00');
+    trail.addColorStop(0.34, colors[0] + '68');
+    trail.addColorStop(0.84, col);
+    trail.addColorStop(1, col + '12');
+    const start = 0.04 + 0.35 * r();
+    c.beginPath();
+    c.moveTo(...path(start));
+    for (let j = 1; j <= 18; j++) c.lineTo(...path(start + ((1 - start) * j) / 18));
+    c.lineWidth = w * 3.2;
+    c.strokeStyle = trail;
+    c.globalAlpha = 0.046 * alpha;
+    c.stroke();
+    c.lineWidth = w;
+    c.globalAlpha = 0.7 * alpha;
+    c.stroke();
+    for (let j = 0; j < 47; j++) {
+      const t = 0.17 + r() * 0.88;
+      const [X, Y] = path(t);
+      const scatter = 0.04 * t * t;
+      c.globalAlpha = (0.27 + 0.71 * r()) * alpha;
+      disc(c, X + scatter * (r() - 0.5), Y + scatter * (r() - 0.5), w * (0.25 + 1.32 * r() ** 3), col);
+    }
+    if (i % 4 === 0) {
+      bloom(tx, ty, 0.068, colors[0], 0.39);
+      c.globalAlpha = 0.84;
+      glint(c, tx, ty, 0.008 + 0.027 * r(), colors[3], r() * 0.22);
+    }
   }
+  bloom(0, 0, 0.3, colors[1], 1);
+  bloom(0, 0, 0.13, '#fff4ce', 1);
+  c.globalAlpha = 1;
+  glint(c, 0, 0, 0.135, '#fff3cc', 0.12);
   c.restore();
 }
-const rGlobal = 377;
 const title = createCanvas(W, H),
   c = title.getContext('2d');
 const r = rng(12643);
@@ -119,10 +91,15 @@ for (let i = 0; i < 8900; i++) {
     z = r() ** 19;
   c.globalAlpha = 0.137 + 0.774 * r();
   disc(c, x, y, 0.7 + z * 2.3, i % 2 ? '#ffc669' : '#de9352');
-  if (z > 0.974) sparkle(c, x, y, 11 + r() * 17, '#ffdb81', 0.01);
+  if (z > 0.974) {
+    const radius = 11 + r() * 17;
+    if (x < 167 || x > 1220 || y < 376 || y > 860) glint(c, x, y, radius, '#ffdb81', 0.01);
+  }
 }
 c.globalAlpha = 1;
-clockface(c, 1723, 590, rGlobal);
+blossom(c, 2164, 210, 184, 431, ['#ad2244', '#eb5940', '#f18481', '#ffba8d']);
+blossom(c, 1437, 886, 173, 254, ['#af2612', '#d74724', '#f47a47', '#ffb565']);
+blossom(c, 1740, 485, 465, 873, ['#ff5914', '#ffb64a', '#ffdb72', '#ffedba']);
 const foil = grad(c, 311, 270, 525, 839, ['#ffe292', '#fff9dc', '#ffda7c', '#f29b3a', '#ffedb0']);
 c.textAlign = 'center';
 c.textBaseline = 'middle';
@@ -134,19 +111,19 @@ for (const [i, ch] of Array.from('零点来信').entries()) {
   c.fillText(ch, 318 + i * 245, 557);
 }
 c.shadowBlur = 0;
-c.font = '103px "P052","Times New Roman",serif';
-for (const [i, d] of [...'2027'].entries()) c.fillText(d, 561 + 84 * i, 795);
+c.font = '138px "P052","Times New Roman",serif';
+for (const [i, d] of [...'2027'].entries()) c.fillText(d, 539 + 98 * i, 793);
 for (const s of [-1, 1]) {
   line(
     c,
     [
-      [686 + 216 * s, 784],
+      [686 + 241 * s, 784],
       [686 + 409 * s, 784],
     ],
     foil,
     2,
   );
-  sparkle(c, 686 + 433 * s, 784, 18, foil);
+  glint(c, 686 + 433 * s, 784, 18, foil);
 }
 const file = title.toBuffer('image/png');
 writeFileSync(join(out, 'scope', 'title.png'), file);

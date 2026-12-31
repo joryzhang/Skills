@@ -94,8 +94,8 @@ def overture():
                 0.53 * sine(j * 1.38),
                 0.34,
             )
-    # Four-note falling answer, then the clock interrupts it. The melody
-    # continues upwards just as the whale clears the water.
+    # The celeste leaves the sea open for a breath of flute.
+    # Its rising answer reaches the surface with the whale.
     for at, k, d in [
         (0.09, 78, 0.69),
         (0.44, 81, 0.62),
@@ -142,9 +142,14 @@ def overture():
     surf(m, 4.39, 2.53, 0.325, -0.31)
     surf(m, 5.916, 1.21, 0.115, -0.5)
     surf(m, 8.713, 1.32, 0.28, 0.38)
-    for j, pitch in enumerate((66, 69, 73)):
-        drum(m, 4 + j, 0.221, 69, -0.12 + j * 0.14)
-        m.metallic(4 + j, hz(pitch), 0.186, 0.17 * j - 0.27, 1.4)
+    m.sweep(3.98, 2.51, 45, 80, 0.089, -0.17, 0.59)
+    for start, pitch, length, bend in [
+        (4.23, 69, 0.88, 1),
+        (5.065, 71, 0.34, 0),
+        (5.37, 74, 0.43, 0),
+        (5.772, 73, 0.92, -1),
+    ]:
+        m.note("flute", start, pitch, length, 0.124, -0.16, 0.64, bend)
     for i, pitch in enumerate((54, 57, 61, 64, 69, 73, 76, 81, 85, 90)):
         m.note("glass", 6.37 + 0.074 * i, pitch, 1.55, 0.094, -0.53 + i * 0.12, 0.51)
     m.metallic(7, hz(62), 0.269, -0.156, 2.69)

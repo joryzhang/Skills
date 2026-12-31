@@ -16,7 +16,7 @@ import {
   lightDust,
   bell,
 } from './common.mjs';
-import { countdown, wish } from './time.mjs';
+import { wish } from './time.mjs';
 import { paints, carriage, engine } from './rail-kit.mjs';
 import { viaduct, rail, move, yaw, mileage } from './viaduct.mjs';
 import { steam, meetStars, lantern, spruce } from './journey.mjs';
@@ -120,7 +120,6 @@ export async function cinema(width, photo, back) {
     trees(c, t, s);
     snow(c, t, { wind: -93, speed: 1.36, front: true, opacity: 0.84 });
     c.drawImage(edges, 0, 0, W, H);
-    countdown(c, t, 529, 189, 104, 'train');
     wish(c, t, 562, 154, 397, '下一站，春天', 3, 0.2);
     return { gun, lamp, badge };
   };

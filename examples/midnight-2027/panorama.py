@@ -119,8 +119,8 @@ def capture(scene, root, width, samples=None, test=False, clean_frames=None):
 
 
 def fireworks_insert(root):
-    # This shot comes after the whale. Keep its original timing and firework
-    # reflections, but leave out the independent film's earlier countdown.
+    # Keep this cutaway clear of type. The year is revealed on the paper sky
+    # after the last firework, instead of twice on consecutive shots.
     return capture("rabbit", root, W, clean_frames=range(199, 250))
 
 

@@ -19,7 +19,7 @@ import {
   lightDust,
 } from './common.mjs';
 import { joint, stage, matte, dome, pivot, V, world, axis } from './volume.mjs';
-import { countdown, wish } from './time.mjs';
+import { wish } from './time.mjs';
 import { ocean, heavens, starField } from './ocean.mjs';
 import { foam, trail, starMap } from './surf.mjs';
 const { sin, cos, exp, sqrt, abs, PI, min, max } = Math;
@@ -359,7 +359,6 @@ export async function cinema(width, photo, back, view = null) {
     c.restore();
     if (!view) {
       c.drawImage(edge, 0, 0, W, H);
-      countdown(c, t, 214, 161, 104, 'whale');
       wish(c, t, 553, 162, 403, '山海皆可越', 1, 1.46);
     }
     return { nose, eye, tail };

@@ -159,8 +159,7 @@ function falling(c, t, x, y, at, vx, vy, size) {
   halo(c, X, Y, 59 * size, '#ffbd56', 0.68);
   sparkle(c, X, Y, 17 * size, '#ffffcd', t * 0.82);
 }
-// At twelve the small stars above the engine break into a shower to the
-// left and right of the clock. Keep the middle of the sky for the greeting.
+// Stars spill to either side of the engine, leaving open sky for the greeting.
 export function meetStars() {
   const r = rng(72);
   const points = range(149, (i) => [r() * W, 430 * r(), 0.25 + 0.69 * r(), TAU * r()]);

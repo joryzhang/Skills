@@ -1,6 +1,6 @@
 import { ink } from './ink.mjs';
-import { lim, mix, sm, rad, range, grad, halo, sparkle, disc, TAU, lightDust, rng } from './common.mjs';
-const { PI, sin, cos, abs } = Math;
+import { sm, grad, halo, sparkle, lightDust } from './common.mjs';
+const { cos } = Math;
 const paths = Object.fromEntries(Object.entries(ink).map(([k, [b, p]]) => [k, [b, new Path2D(p)]]));
 export function write(c, text, x, y, size, color, t = 99, spacing = 1.08) {
   const pitch = spacing * size;
@@ -39,74 +39,6 @@ export function number(c, s, x, y, width, height, fill, weight = 400, depth = 0)
   }
   c.fillStyle = fill;
   c.fillText(s, 0, baseline);
-  c.restore();
-}
-export function countdown(c, t, x, y, r, kind) {
-  if (t < 6.78 || t >= 10.04) return;
-  const mode = kind === 'whale' ? 1 : kind === 'lion' ? 2 : kind === 'train' ? 3 : 0;
-  const u = lim((t - 7) / 3),
-    n = Math.max(1, 3 - Math.floor(3 * u)),
-    a = t - (10 - n);
-  const k = sm(6.79, 7.02, t) * sm(10.02, 9.79, t);
-  const col = mode === 1 ? '#b7fdff' : mode === 2 ? '#ffc552' : '#ffe4a7';
-  c.save();
-  c.globalAlpha = k;
-  const pulse = sm(0.23, 0, a);
-  halo(c, x, y, r * 2.6, mode === 2 ? '#9e0c00' : '#050816', mode === 3 ? 0.88 : 0.58, 2);
-  if (mode === 3 || mode === 2) disc(c, x, y, r * 0.99, mode === 3 ? '#272655de' : '#9c0b0bd1');
-  c.lineWidth = mode === 2 ? 5 : 1.7;
-  c.strokeStyle = col;
-  const trace = (radius, from, to) => {
-    c.beginPath();
-    c.arc(x, y, radius, from, to);
-    c.stroke();
-  };
-  c.globalAlpha = k * 0.49;
-  trace(r, -PI / 2, 1.5 * PI);
-  c.lineWidth = 1.3;
-  trace(0.86 * r, -PI / 2, 1.5 * PI);
-  for (let i = 0; i < 60; i++) {
-    const v = (i * TAU) / 60 - PI / 2;
-    const tick = i % 5 === 0;
-    if (!tick && mode === 2) continue;
-    c.globalAlpha = (tick ? 0.98 : 0.59) * k;
-    c.lineWidth = tick ? 3.2 : 1.4;
-    c.beginPath();
-    c.moveTo(x + cos(v) * r * (tick ? 0.88 : 0.928), y + sin(v) * r * (tick ? 0.88 : 0.928));
-    c.lineTo(x + cos(v) * r * 0.975, y + sin(v) * r * 0.975);
-    c.stroke();
-  }
-  c.globalAlpha = k;
-  c.lineWidth = 3.9;
-  trace(r, -PI / 2, (u - 0.25) * TAU);
-  let q = (u - 0.25) * TAU,
-    vx = x + cos(q) * r,
-    vy = y + sin(q) * r;
-  c.save();
-  c.globalCompositeOperation = 'lighter';
-  halo(c, vx, vy, r * 0.37, col, 1);
-  sparkle(c, vx, vy, 17, '#fff8de', t);
-  if (a > 0) {
-    c.globalAlpha = k * sm(0.5, 0, a) * 0.65;
-    c.lineWidth = 1.8;
-    trace(r * (1.05 + 0.5 * a), 0, TAU);
-  }
-  c.restore();
-  c.globalAlpha = k * (1 - 0.8 * sm(0.87, 1, a));
-  const h = r * (1.01 + pulse * 0.12);
-  c.shadowColor = mode === 2 ? '#ff8114' : col + '66';
-  c.shadowBlur = 13;
-  number(
-    c,
-    '' + n,
-    x,
-    y + r * 0.015,
-    h * (n === 1 ? 0.72 : 0.86),
-    h,
-    mode === 1 ? '#e1ffff' : '#fff0bd',
-    mode === 2 ? 700 : 400,
-    mode === 2 ? 3 : 0,
-  );
   c.restore();
 }
 // Separate year/inscription cues so the eye can find the animal first.

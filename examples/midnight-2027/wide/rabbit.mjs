@@ -3,7 +3,7 @@
 import { cinema as performer } from '../src/rabbit.mjs';
 import { sm, rng, range, grad, disc, halo, TAU, mod } from '../src/common.mjs';
 import { pyro, shells } from '../src/sparks.mjs';
-import { countdown, wish } from '../src/time.mjs';
+import { wish } from '../src/time.mjs';
 import { W, H, drift, edges, plate } from './frame.mjs';
 const { sin, cos } = Math;
 const marks = [
@@ -113,7 +113,6 @@ export async function cinema(scale, actor, back) {
     edges(c, '#09041b', 0.39);
     snow(c, t, true, -0.59, 0.68);
     if (!c.clean) {
-      countdown(c, t, 526, 207, 132, 'rabbit');
       wish(c, t, 534, 158, 513, '岁岁有你', 0, 0.85);
     }
     const locate = ([x, y]) => [ox + x * z, oy + y * z];

@@ -1,0 +1,1426 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#180c14" />
+    <title>零点来信 · 2027</title>
+    <link rel="icon" href="data:," />
+    <style>
+      @font-face {
+        font-family: Letter;
+        src: url(data:font/woff;base64,/*FONT*/) format('woff');
+        font-display: swap;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        color-scheme: dark;
+        --display: Letter, 'STKaiti', 'KaiTi', serif;
+        --body: 'Songti SC', 'Noto Serif CJK SC', 'Songti', serif;
+        --metal: #f1cc8b;
+        --soft: #fbe5c4;
+        --fine: #f1cc8b38;
+        --night: #150a11;
+        --tip: #641b23;
+        --glow: #a24728;
+        --side: #3b1222;
+        --text: #fff0d8;
+      }
+      [data-story='lion'] {
+        --night: #1c070c;
+        --tip: #8e120a;
+        --side: #440b0a;
+        --glow: #d45b1b;
+      }
+      [data-story='whale'] {
+        --night: #040d20;
+        --tip: #083d50;
+        --side: #0a193a;
+        --glow: #078781;
+        --metal: #c4ebe9;
+        --soft: #c8e9ec;
+        --fine: #bffaff3d;
+        --text: #e9fcff;
+      }
+      [data-story='train'] {
+        --night: #110c29;
+        --tip: #4e264d;
+        --side: #231a46;
+        --glow: #c55951;
+        --metal: #ffce9e;
+      }
+      [data-story='spring'] {
+        --night: #1f0911;
+        --side: #551328;
+        --tip: #9c4727;
+        --glow: #d88d56;
+        --metal: #ffdb9e;
+      }
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        background: var(--night);
+      }
+      body {
+        font-family: var(--body);
+        color: var(--text);
+        min-height: 100svh;
+        -webkit-font-smoothing: antialiased;
+        -webkit-tap-highlight-color: transparent;
+      }
+      button,
+      a {
+        font: inherit;
+        color: inherit;
+        background: none;
+        text-decoration: none;
+        cursor: pointer;
+        padding: 0;
+        text-align: center;
+        user-select: none;
+        border: 0;
+        touch-action: manipulation;
+      }
+      button:focus-visible,
+      a:focus-visible,
+      input:focus-visible {
+        outline: 2px solid var(--text);
+        outline-offset: 5px;
+      }
+      button:disabled {
+        cursor: default;
+      }
+      button svg,
+      a svg {
+        width: 20px;
+        height: 20px;
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 1.6;
+      }
+      img {
+        -webkit-user-drag: none;
+        user-select: none;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      #haze {
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+        pointer-events: none;
+        background:
+          radial-gradient(ellipse 54% 75% at 72% 39%, var(--tip), transparent 91%),
+          radial-gradient(ellipse 61% 92% at 13% 43%, var(--side), transparent 79%), var(--night);
+      }
+      #haze:before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        opacity: 0.42;
+        background: radial-gradient(ellipse 35% 52% at 71% 54%, var(--glow), transparent 98%);
+      }
+      #stars {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0.75;
+      }
+      #orbits {
+        position: absolute;
+        width: min(102vw, 131vh);
+        height: auto;
+        right: calc(29vw - min(51vw, 65.5vh));
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--metal);
+        opacity: 0.48;
+      }
+      #page {
+        position: relative;
+        min-height: 100vh;
+        min-height: 100dvh;
+        max-width: 1320px;
+        margin: auto;
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        padding: 0 clamp(28px, 6.5vw, 103px);
+      }
+      header,
+      footer,
+      .stamp,
+      .actions,
+      .utility,
+      .ears,
+      .meta,
+      .actions button,
+      .actions a,
+      .small,
+      .ctrls,
+      #play,
+      .options,
+      .bar,
+      .notes {
+        display: flex;
+        align-items: center;
+      }
+      header,
+      footer {
+        justify-content: space-between;
+      }
+      header {
+        height: clamp(68px, 11vh, 108px);
+        border-bottom: 1px solid var(--fine);
+        color: var(--metal);
+      }
+      .stamp {
+        gap: 13px;
+        font-size: 20px;
+        letter-spacing: 4px;
+        font-weight: 600;
+        color: var(--soft);
+        white-space: nowrap;
+      }
+      .flower {
+        width: 33px;
+        height: 33px;
+        color: var(--metal);
+        flex: none;
+      }
+      .ears {
+        height: 20px;
+        width: 1px;
+        background: var(--fine);
+      }
+      .date,
+      .digits,
+      .meta,
+      .edition,
+      time,
+      .numbers {
+        font-family: Georgia, 'Times New Roman', serif;
+        font-variant-numeric: lining-nums tabular-nums;
+      }
+      .date {
+        font-size: 15px;
+        letter-spacing: 3px;
+        font-weight: 400;
+      }
+      .actions {
+        gap: clamp(14px, 2.4vw, 36px);
+      }
+      .actions button,
+      .actions a {
+        gap: 8px;
+        height: 46px;
+        min-width: 38px;
+        justify-content: center;
+        letter-spacing: 1px;
+        font-size: 13px;
+        color: var(--soft);
+        transition: color 0.2s;
+      }
+      .actions :is(a, button):hover,
+      .small:hover,
+      .choice:hover,
+      .ctrls button:hover {
+        color: white;
+      }
+      #muted {
+        display: none;
+      }
+      [data-muted='true'] #speaker {
+        display: none;
+      }
+      [data-muted='true'] #muted {
+        display: block;
+      }
+      main {
+        display: grid;
+        grid-template-columns: 48fr 52fr;
+        justify-items: center;
+        align-items: center;
+        gap: 2vw;
+        padding: 22px 0 12px;
+      }
+      .words {
+        width: 100%;
+        padding-left: clamp(4px, 2.4vw, 36px);
+        align-self: center;
+        min-width: 0;
+      }
+      .meta {
+        gap: 12px;
+        color: var(--metal);
+        font-size: 14px;
+        letter-spacing: 3px;
+      }
+      .meta .first {
+        font-size: 23px;
+      }
+      .rule {
+        height: 1px;
+        width: 47px;
+        background: currentColor;
+        opacity: 0.48;
+      }
+      h1 {
+        font-family: var(--display);
+        font-size: clamp(43px, 5.94vw, 84px);
+        margin: 24px 0 17px;
+        font-weight: 400;
+        letter-spacing: 0.015em;
+        line-height: 1.28;
+        text-shadow: 0 2px 20px #0003;
+        white-space: nowrap;
+      }
+      #poem {
+        margin: 0;
+        font-size: clamp(14px, 1.26vw, 18px);
+        line-height: 1.95;
+        letter-spacing: 0.055em;
+        color: var(--soft);
+        white-space: nowrap;
+      }
+      .options {
+        gap: clamp(14px, 1.7vw, 26px);
+        margin: clamp(34px, 7.1vh, 78px) 0 0;
+      }
+      .choice {
+        display: grid;
+        gap: 12px;
+        justify-items: center;
+        color: var(--soft);
+        opacity: 0.64;
+        transition:
+          opacity 0.22s ease,
+          transform 0.32s;
+      }
+      .choice span {
+        font-size: 13px;
+        letter-spacing: 0.16em;
+        text-indent: 0.16em;
+      }
+      .thumb {
+        display: block;
+        width: clamp(54px, 5.71vw, 79px);
+        height: auto;
+        aspect-ratio: 4/5;
+        border-radius: 7px;
+        object-fit: cover;
+        box-shadow:
+          0 7px 15px #0003,
+          0 0 0 1px #ffd4ab50;
+        outline: 1px solid transparent;
+        outline-offset: 4px;
+        transition: all 0.25s;
+      }
+      .choice[aria-pressed='true'] {
+        color: var(--metal);
+        opacity: 1;
+      }
+      .choice[aria-pressed='true'] .thumb {
+        outline-color: var(--metal);
+      }
+      .choice:focus-visible,
+      .choice:hover {
+        transform: translateY(-3px);
+        opacity: 1;
+      }
+      .print {
+        width: min(100%, (81vh - 91px) * 0.75, 493px);
+        width: min(100%, (81dvh - 91px) * 0.75, 493px);
+        min-width: 235px;
+        position: relative;
+      }
+      #frame {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 3 / 4;
+        border-radius: 16px;
+        box-shadow:
+          0 30px 68px -20px #060109b8,
+          0 0 0 1px #fbd19485,
+          0 0 0 5px #0001,
+          0 0 0 6px var(--fine);
+        isolation: isolate;
+        background: #130a13;
+      }
+      #inside {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        border-radius: inherit;
+        isolation: isolate;
+      }
+      #open,
+      #movie,
+      .poster,
+      #pause {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      #open {
+        z-index: 1;
+        color: #f8d591;
+        outline-offset: -6px;
+        touch-action: pan-y;
+      }
+      #movie,
+      .poster {
+        object-fit: cover;
+        border-radius: inherit;
+      }
+      #movie {
+        background: #100b17;
+      }
+      #movie::-webkit-media-controls {
+        display: none !important;
+      }
+      .poster {
+        opacity: 1;
+        transition:
+          transform 0.64s cubic-bezier(0.19, 0.7, 0.23, 1),
+          opacity 0.11s;
+      }
+      .pocket {
+        width: 100%;
+        height: 27%;
+        position: absolute;
+        left: 0;
+        bottom: -1px;
+        transform-origin: center bottom;
+        transition: transform 0.63s cubic-bezier(0.26, 0.63, 0.12, 1);
+        filter: drop-shadow(0 -7px 12px #2e060a57);
+      }
+      .medal {
+        position: absolute;
+        left: 50%;
+        top: 81.4%;
+        width: 22%;
+        aspect-ratio: 1;
+        transform: translate(-50%, -50%);
+        border-radius: 50%;
+        padding: 1.2%;
+        display: grid;
+        place-items: center;
+        background: conic-gradient(from -34deg, #f4c369, #fff4c4, #c6782c, #ffe49b, #b86c24, #f4c369);
+        box-shadow:
+          0 6px 0 #89320d,
+          0 13px 19px #39000091,
+          0 0 0 3px #710c08b5;
+        transition:
+          transform 0.47s cubic-bezier(0.31, 0.01, 0.37, 1),
+          opacity 0.34s ease 0.04s;
+      }
+      .medal:before {
+        content: '';
+        position: absolute;
+        inset: 4%;
+        border-radius: 50%;
+        border: 1px solid #b57726;
+        box-shadow:
+          inset 0 1px 4px #852a06a8,
+          0 0 0 1px #ffedaea3;
+        background: linear-gradient(151deg, #fff2bb 2%, #e9a54f 49%, #ffdb86 86%);
+      }
+      .medal:after {
+        content: '';
+        position: absolute;
+        inset: 9%;
+        border: 1px solid #ffebacac;
+        border-radius: 50%;
+        box-shadow: inset 1px 1px #9c540c7a;
+      }
+      .glyph {
+        position: relative;
+        font: 400 clamp(32px, 6.2vh, 56px) / 1 var(--display);
+        color: #873914;
+        text-shadow: 0 2px #fff1a59c;
+      }
+      @supports (font-size: 1cqw) {
+        #frame {
+          container-type: inline-size;
+        }
+        .glyph {
+          font-size: 12.4cqw;
+        }
+      }
+      @media (hover: hover) {
+        #open:hover .medal {
+          transform: translate(-50%, -54%) scale(1.063) rotate(-4deg);
+        }
+        #open:hover .poster {
+          transform: scale(1.018);
+        }
+      }
+      #open:active .medal {
+        transform: translate(-50%, -46%) scale(0.97);
+      }
+      [data-view='live'] #open {
+        pointer-events: none;
+        visibility: hidden;
+        transition: visibility 0s 0.7s;
+      }
+      [data-view='live'] #open .medal {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(1.79) rotateY(306deg);
+      }
+      [data-view='live'] .pocket {
+        transform: translateY(108%);
+      }
+      [data-view='live'] .poster {
+        opacity: 0;
+        transform: scale(1.015);
+        transition: opacity 0.072s linear 0.096s;
+      }
+      [data-view='live'] #open:after {
+        content: '';
+        display: block;
+        pointer-events: none;
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        background: radial-gradient(ellipse at 50% 76%,#fff8cd 0%,#ffc468aa 40%,#ffba6033 87%);
+        animation: opening 0.475s ease-out;
+      }
+      @keyframes opening {
+        0%, 100% { opacity: 0; }
+        28% { opacity: 0.76; }
+      }
+      #pause {
+        display: none;
+        color: #fff5da;
+      }
+      [data-view='live'] #pause {
+        display: grid;
+        place-items: center;
+        outline-offset: -5px;
+      }
+      #circle {
+        display: none;
+        border: 1px solid #fff5c89e;
+        background: #100c1b8f;
+        border-radius: 50%;
+        width: 67px;
+        height: 67px;
+        place-items: center;
+        backdrop-filter: blur(8px);
+      }
+      #circle svg {
+        width: 34px;
+        height: 34px;
+      }
+      [data-paused='true'] #circle {
+        display: grid;
+      }
+      #rail,
+      .ctrls {
+        height: 53px;
+      }
+      #rail {
+        position: relative;
+        margin: 6px -5px -6px;
+      }
+      .ctrls {
+        width: 100%;
+        gap: 7px;
+        justify-content: space-between;
+      }
+      .ctrls button {
+        min-width: 39px;
+        height: 44px;
+        display: grid;
+        place-items: center;
+        color: var(--soft);
+      }
+      .ctrls svg {
+        width: 19px;
+        height: 19px;
+      }
+      time {
+        font-size: 13px;
+        color: var(--soft);
+        min-width: 29px;
+      }
+      .bar {
+        flex: 1;
+        height: 36px;
+        position: relative;
+      }
+      .bar:before,
+      .bar:after {
+        content: '';
+        height: 2px;
+        position: absolute;
+        left: 0;
+        right: 0;
+        background: var(--fine);
+        border-radius: 5px;
+      }
+      .bar:after {
+        right: auto;
+        width: var(--at, 0%);
+        background: var(--metal);
+      }
+      input {
+        flex: 1;
+        appearance: none;
+        -webkit-appearance: none;
+        height: 100%;
+        border: 0;
+        background: none;
+        cursor: pointer;
+        position: relative;
+        z-index: 1;
+        margin: 0;
+        width: 100%;
+        min-width: 33px;
+        touch-action: none;
+      }
+      input::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--metal);
+      }
+      input::-moz-range-thumb {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--metal);
+        border: 0;
+      }
+      #guide {
+        position: absolute;
+        inset: 0;
+        align-items: center;
+        justify-content: center;
+        display: flex;
+        gap: 11px;
+        font-size: 13px;
+        letter-spacing: 0.145em;
+        white-space: nowrap;
+        color: var(--soft);
+      }
+      #guide .line {
+        width: 25px;
+        height: 1px;
+        background: linear-gradient(to right, transparent, var(--metal));
+      }
+      #guide .line:last-child {
+        transform: rotate(180deg);
+      }
+      #guide span:nth-child(2) {
+        opacity: 0.92;
+      }
+      [data-view='live'] #guide,
+      body:not([data-view='live']) .ctrls {
+        display: none;
+      }
+      footer {
+        height: clamp(54px, 8vh, 78px);
+        font-size: 12px;
+        line-height: 1.73;
+        letter-spacing: 0.1em;
+        color: var(--soft);
+        opacity: 0.74;
+        border-top: 1px solid var(--fine);
+      }
+      .edition {
+        font-size: 15px;
+        letter-spacing: 0.18em;
+      }
+      .small {
+        gap: 5px;
+        height: 44px;
+        color: var(--metal);
+        font-size: 13px;
+        letter-spacing: 0.09em;
+      }
+      #skip svg {
+        width: 15px;
+        height: 15px;
+      }
+      #problem {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        z-index: 2;
+        line-height: 2;
+        font-size: 14px;
+        text-align: center;
+        padding: 18%;
+        background: #130916cd;
+        color: var(--text);
+      }
+      [aria-busy='true'] .medal {
+        animation: pulse 0.79s ease-in-out alternate infinite;
+      }
+      @keyframes pulse {
+        to {
+          filter: brightness(1.26);
+          scale: 1.047;
+        }
+      }
+      [data-view='cover'] .medal:after {
+        background:linear-gradient(115deg,transparent 38%,#fffbd967 50%,transparent 62%) 110% 50%/380% 100%;
+        animation: glint 5.4s ease 0.51s infinite;
+      }
+      @keyframes glint {
+        from { background-position: 110% 50%; }
+        26%, to { background-position: -10% 50%; }
+      }
+      @media (min-width: 761px) and (max-height: 660px) {
+        header {
+          height: 56px;
+        }
+        footer {
+          height: 46px;
+        }
+        main {
+          padding: 11px 0;
+        }
+        .print {
+          width: min(100%, (100dvh - 183px) * 0.75, 426px);
+        }
+        h1 {
+          font-size: clamp(42px, 6.1vw, 67px);
+          margin-top: 12px;
+          margin-bottom: 7px;
+        }
+        .options {
+          margin-top: 28px;
+        }
+        .thumb {
+          width: 55px;
+        }
+      }
+      @media (max-width: 760px) {
+        #page {
+          display: flex;
+          flex-direction: column;
+          padding: 0 clamp(16px, 5vw, 30px);
+          max-width: 540px;
+          padding-top: env(safe-area-inset-top);
+          padding-bottom: env(safe-area-inset-bottom);
+        }
+        #haze {
+          background: radial-gradient(
+            ellipse 87% 55% at 50% 46%,
+            var(--tip) 0%,
+            var(--side) 65%,
+            var(--night) 110%
+          );
+        }
+        #orbits {
+          width: 135vw;
+          top: 50%;
+          right: 50%;
+          transform: translate(50%, -50%);
+        }
+        header {
+          height: clamp(49px, 7.5dvh, 69px);
+          border: 0;
+        }
+        .stamp {
+          font-size: 16px;
+          gap: 8px;
+          letter-spacing: 0.14em;
+        }
+        .date {
+          display: none;
+        }
+        .ears {
+          display: none;
+        }
+        .flower {
+          width: 27px;
+          height: 27px;
+        }
+        .actions {
+          gap: 15px;
+        }
+        .actions a,
+        .actions button {
+          min-width: 32px;
+          font-size: 12px;
+          gap: 6px;
+        }
+        #soundLabel {
+          display: none;
+        }
+        .actions svg {
+          width: 19px;
+          height: 19px;
+        }
+        main {
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          gap: 0;
+          padding: 0;
+          flex: 1;
+        }
+        .words {
+          display: contents;
+        }
+        .notes {
+          order: 1;
+          display: none;
+        }
+        .meta {
+          display: none;
+        }
+        .title {
+          order: 2;
+          padding: 0 0 clamp(11px, 2dvh, 22px);
+          text-align: center;
+        }
+        h1 {
+          font-size: clamp(29px, 4.93dvh, 46px);
+          line-height: 1.22;
+          margin: 0 0 3px;
+          letter-spacing: 0.065em;
+          text-indent: 0.065em;
+        }
+        #poem {
+          font-size: clamp(12px, 1.67dvh, 15px);
+          letter-spacing: 0.04em;
+          line-height: 1.61;
+        }
+        .print {
+          order: 3;
+          min-width: 0;
+          width: min(99%, (65vh - 71px) * 0.75, 409px);
+          width: min(
+            99%,
+            (65dvh - 71px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 0.75,
+            409px
+          );
+        }
+        #frame {
+          border-radius: 11px;
+        }
+        #rail,
+        .ctrls {
+          height: 42px;
+        }
+        #rail {
+          margin: 3px -5px 0;
+        }
+        #guide {
+          font-size: 12px;
+          letter-spacing: 0.112em;
+        }
+        .options {
+          margin-top: clamp(5px, 1.7dvh, 19px);
+          order: 4;
+          gap: clamp(15px, 5.4vw, 27px);
+          justify-content: center;
+        }
+        .choice span {
+          font-size: 12px;
+          letter-spacing: 0.11em;
+        }
+        .choice {
+          gap: 9px;
+        }
+        .thumb {
+          width: clamp(40px, 6.2dvh, 66px);
+          border-radius: 5px;
+          outline-offset: 3px;
+        }
+        footer {
+          justify-content: center;
+          border: 0;
+          height: clamp(45px, 6.4dvh, 61px);
+          font-size: 11px;
+          letter-spacing: 0.043em;
+        }
+        .edition,
+        #skip {
+          display: none;
+        }
+      }
+      @media (max-width: 760px) and (max-height: 736px) {
+        header {
+          height: 48px;
+        }
+        .title {
+          padding-bottom: 12px;
+        }
+        h1 {
+          font-size: 29px;
+        }
+        .print {
+          width: min(
+            98%,
+            (100dvh - 270px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 0.75
+          );
+        }
+        .options {
+          margin-top: 6px;
+        }
+        footer {
+          height: 35px;
+        }
+        #poem {
+          display: none;
+        }
+      }
+      @media (max-width: 760px) and (max-height: 590px) and (orientation: landscape) {
+        #page {
+          max-width: 100%;
+          padding: 0 5vw;
+        }
+        header {
+          height: 44px;
+        }
+        footer,
+        body[data-view='live'].single footer {
+          display: none;
+        }
+        main {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          grid-template-rows: auto 1fr;
+          justify-items: center;
+          align-content: center;
+          gap: 10px;
+        }
+        .print,
+        body[data-view='live'] .print {
+          width: min(100%, (100dvh - 100px) * 0.75);
+          grid-area: 1/2/3/3;
+        }
+        .title,
+        body[data-view='live'] .title {
+          display: block;
+          grid-area: 1/1/2/2;
+          padding: 17px 0 0;
+        }
+        .options {
+          grid-area: 2/1/3/2;
+          gap: 15px;
+          margin: 0;
+        }
+        .choice {
+          gap: 6px;
+        }
+        .thumb {
+          width: 39px;
+        }
+      }
+      .single .options,
+      .single .meta {
+        display: none;
+      }
+      .five .thumb {
+        width: clamp(44px, 5.4vw, 75px);
+      }
+      @media (max-width: 760px) {
+        .five .options {
+          gap: clamp(11px, 4.2vw, 20px);
+        }
+        .five .thumb {
+          width: min(clamp(38px, 5.9dvh, 62px), 13.1vw);
+        }
+      }
+      @media (max-width: 760px) and (max-height: 590px) and (orientation: landscape) {
+        .five .options {
+          gap: min(2.1vw, 14px);
+        }
+        .five .thumb {
+          width: min(6.3vw, 40px);
+        }
+      }
+      @media (max-width: 760px) and (orientation: portrait) {
+        .single .print {
+          width: min(99%, (70dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 0.75, 460px);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *:before,
+        *:after {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body data-story="rabbit" data-view="cover" data-paused="true">
+    <div id="haze" aria-hidden="true">
+      <canvas id="stars"></canvas>
+      <svg id="orbits" viewBox="0 0 960 960" fill="none" stroke="currentColor" stroke-width=".51">
+        <circle cx="480" cy="480" r="369" opacity=".21" />
+        <circle cx="480" cy="480" r="373" stroke-dasharray="1 9" opacity=".64" />
+        <circle cx="480" cy="480" r="311" opacity=".33" />
+        <circle cx="480" cy="480" r="286" opacity=".3" />
+        <g stroke-width="9" stroke-dasharray="1.2 31.37" opacity=".32">
+          <circle cx="480" cy="480" r="311" />
+        </g>
+        <path d="M200 260 187 244m586 455 21 13M212 686l-39 27m570-487 36-32" />
+      </svg>
+    </div>
+    <div id="page">
+      <header>
+        <div class="stamp">
+          <svg
+            viewBox="-20 -20 40 40"
+            class="flower"
+            fill="none"
+            stroke="currentColor"
+            aria-hidden="true"
+          >
+            <circle r="18.2" opacity=".7" />
+            <path d="M0 -16Q1 -2 16 0Q1 2 0 16Q-1 2 -16 0Q-1 -2 0 -16Z" />
+            <path transform="rotate(45)" d="M0 -14Q1 -2 14 0Q1 2 0 14Q-1 2 -14 0Q-1 -2 0 -14Z" />
+            <circle r="2.3" fill="currentColor" />
+          </svg>
+          <span>零点来信</span><span class="ears"></span><span class="date">2027</span>
+        </div>
+        <div class="actions">
+          <button id="sound" aria-pressed="true" aria-label="声音已开">
+            <svg id="speaker" viewBox="0 0 24 24">
+              <path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 5q7 7 0 14" />
+            </svg>
+            <svg id="muted" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6" /></svg>
+            <span id="soundLabel">声音已开</span>
+          </button>
+          <a id="save" download>
+            <svg viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 15v5h16v-5" /></svg
+            ><span id="saveLabel">保存封面</span>
+          </a>
+        </div>
+      </header>
+      <main>
+        <section class="words">
+          <div class="meta" aria-hidden="true">
+            <span class="first" id="number">01</span><span class="rule"></span><span id="count"></span>
+          </div>
+          <div class="title" aria-live="polite">
+            <h1 id="title"></h1>
+            <p id="poem"></p>
+          </div>
+          <nav class="options" aria-label="选择封面" id="gallery"></nav>
+        </section>
+        <section class="print">
+          <div id="frame">
+            <div id="inside">
+              <video
+                id="movie"
+                preload="auto"
+                playsinline
+                webkit-playsinline
+                disablepictureinpicture
+              ></video>
+              <button id="pause" aria-label="暂停">
+                <span id="circle"
+                  ><svg id="go" viewBox="0 0 24 24">
+                    <path d="M8 5l11 7-11 7Z" fill="currentColor" stroke-width="0" />
+                  </svg>
+                  <svg id="again" viewBox="0 0 24 24" hidden>
+                    <path d="M4 10a8 8 0 1 1 .5 6M4 5v5h5" />
+                  </svg>
+                </span>
+              </button>
+              <button id="open" aria-label="开红包">
+                <img class="poster" id="poster" alt="" />
+                <svg viewBox="0 0 400 150" preserveAspectRatio="none" class="pocket" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="fold" x1="0" y1="0" x2=".86" y2="1">
+                      <stop stop-color="#9b1010" />
+                      <stop offset=".38" stop-color="#c62c17" />
+                      <stop offset=".72" stop-color="#9f0b0d" />
+                      <stop offset="1" stop-color="#67030b" />
+                    </linearGradient>
+                    <linearGradient id="foil">
+                      <stop stop-color="#d98a3b" />
+                      <stop offset=".39" stop-color="#ffdc88" />
+                      <stop offset=".7" stop-color="#ffe6ab" />
+                      <stop offset="1" stop-color="#d98431" />
+                    </linearGradient>
+                    <pattern id="cloth" width="4" height="5" patternUnits="userSpaceOnUse">
+                      <path d="m-2 5 6-5m0 5 6-5" stroke="#fde79a" opacity=".084" stroke-width=".8" />
+                    </pattern>
+                    <g id="weave" stroke="url(#foil)" fill="none" stroke-width=".88">
+                      <path
+                        d="M-9 120C30 97 40 125 63 124c29-1 50-40 87-18m-159 21c39-23 49 6 72 4 30-2 49-41 87-18m-159 21c39-24 49 5 72 3 31-3 49-40 87-18"
+                      />
+                      <path
+                        d="M22 101Q17 71 46 73q23-2 24 21 16-11 26 6m-66-1q-3-17 16-18 16 1 17 18m-23-3q0-7 6-7 7 0 7 7"
+                      />
+                    </g>
+                  </defs>
+                  <path
+                    d="M-2 4Q200 109 402 4v150H-2Z"
+                    fill="url(#fold)"
+                    stroke="url(#foil)"
+                    stroke-width="2.6"
+                  />
+                  <path d="M-2 4Q200 109 402 4v150H-2Z" fill="url(#cloth)" />
+                  <path d="M-2 10Q200 115 402 10" fill="none" stroke="url(#foil)" stroke-width=".7" />
+                  <g opacity=".41">
+                    <use href="#weave" />
+                    <use href="#weave" transform="translate(400 0) scale(-1 1)" />
+                  </g>
+                  <g stroke="url(#foil)" fill="none">
+                    <path d="M140 120h44m32 0h44" />
+                    <path d="m200 113 5 7-5 7-5-7z" />
+                  </g>
+                </svg>
+                <span class="medal" aria-hidden="true"><span class="glyph">开</span></span>
+              </button>
+              <div id="problem" hidden role="alert"></div>
+            </div>
+          </div>
+          <div id="rail">
+            <div id="guide">
+              <span class="line"></span><span>点开红包 · 18 秒</span><span class="line"></span>
+            </div>
+            <div class="ctrls">
+              <button id="close" aria-label="回到封面" title="回到封面">
+                <svg viewBox="0 0 24 24"><path d="m3 8 6-6M3 8l6 6M3 8h11q7 0 7 6t-7 6h-2" /></svg>
+              </button>
+              <button id="play" aria-label="播放">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                  <path id="playIcon" d="M7 5v14l12-7Z" fill="currentColor" />
+                </svg>
+              </button>
+              <div class="bar">
+                <input
+                  type="range"
+                  id="scrub"
+                  min="0"
+                  max="18"
+                  step=".01"
+                  value="0"
+                  aria-label="播放进度"
+                />
+              </div>
+              <time id="tick">0:00</time><span class="digits" aria-hidden="true">/</span
+              ><time>0:18</time>
+              <button id="replay" title="重播" aria-label="重播">
+                <svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 .5 6M4 5v5h5" /></svg>
+              </button>
+            </div>
+          </div>
+        </section>
+      </main>
+      <footer>
+        <span class="edition">2026　✧　2027</span><span id="hint">23:59:50 开始播放，第 10 秒迎接新年</span>
+        <button class="small" id="skip">
+          <span id="jumpLabel">直接看倒数</span><svg viewBox="0 0 20 20"><path d="M2 10h15m-5-5 5 5-5 5" /></svg>
+        </button>
+      </footer>
+    </div>
+    <script>
+      (() => {
+        'use strict';
+        const stories = /*STORIES*/;
+        const pick = (id) => document.getElementById(id);
+        const movie = pick('movie'),
+          scrub = pick('scrub'),
+          body = document.body;
+        const buttons = [],
+          motion = matchMedia('(prefers-reduced-motion: reduce)');
+        let selected = -1,
+          busy = false,
+          resume = false,
+          lastSource = '',
+          version = 0,
+          timer = 0;
+        function source(path) {
+          if (!path.startsWith('data:')) return path;
+          const [type, raw] = path.split(',', 2);
+          const bytes = atob(raw),
+            array = new Uint8Array(bytes.length);
+          for (let i = 0; i < bytes.length; i++) array[i] = bytes.charCodeAt(i);
+          return URL.createObjectURL(new Blob([array], { type: type.split(';')[0].slice(5) }));
+        }
+        function updateLink() {
+          const story = stories[selected],
+            live = body.dataset.view === 'live';
+          pick('saveLabel').textContent = live ? '保存视频' : '保存封面';
+          pick('save').href = live ? lastSource : story.image;
+          pick('save').download = story.title + (live ? '.mp4' : '.jpg');
+        }
+        function problem(text = '') {
+          const panel = pick('problem');
+          clearTimeout(timer);
+          panel.textContent = text;
+          panel.hidden = !text;
+          if (text) timer = setTimeout(() => problem(), 3800);
+        }
+        function setBusy(val) {
+          busy = val;
+          pick('open').setAttribute('aria-busy', '' + val);
+        }
+        function enter(show) {
+          setBusy(false);
+          body.dataset.view = show ? 'live' : 'cover';
+          pick('open').tabIndex = show ? -1 : 0;
+          updateLink();
+        }
+        function updateState() {
+          const stopped = movie.paused || movie.ended;
+          body.dataset.paused = '' + stopped;
+          const label = movie.ended ? '重播' : stopped ? '播放' : '暂停';
+          for (const id of ['play', 'pause']) pick(id).setAttribute('aria-label', label);
+          pick('playIcon').setAttribute('d', stopped ? 'M7 5v14l12-7Z' : 'M6 5h3v14H6zM15 5h3v14h-3z');
+          pick('again').toggleAttribute('hidden', !movie.ended);
+          pick('go').toggleAttribute('hidden', movie.ended);
+        }
+        function updateProgress() {
+          const t = movie.currentTime || 0;
+          if (!resume) scrub.value = String(t);
+          scrub.parentElement.style.setProperty('--at', (100 * t) / 18 + '%');
+          pick('tick').textContent = '0:' + String(Math.floor(t)).padStart(2, '0');
+          scrub.setAttribute('aria-valuetext', Math.floor(t) + ' 秒，共 18 秒');
+          updateState();
+        }
+        function home() {
+          version++;
+          resume = false;
+          movie.pause();
+          movie.currentTime = 0;
+          enter(false);
+          updateProgress();
+          problem();
+        }
+        function choose(i) {
+          i = (i + stories.length) % stories.length;
+          if (i === selected) {
+            home();
+            return;
+          }
+          version++;
+          resume = false;
+          movie.pause();
+          selected = i;
+          const item = stories[i];
+          body.dataset.story = item.name;
+          const morning = item.name === 'spring';
+          pick('hint').textContent = morning
+            ? '愿新年的第一阵风，捎来一枝梅。'
+            : '23:59:50 开始播放，第 10 秒迎接新年';
+          pick('jumpLabel').textContent = morning ? '看白鹤衔梅' : '直接看倒数';
+          if (lastSource.startsWith('blob:')) URL.revokeObjectURL(lastSource);
+          lastSource = source(item.film);
+          movie.src = lastSource;
+          movie.poster = item.image;
+          movie.setAttribute('aria-label', item.title);
+          pick('poster').src = item.image;
+          pick('open').setAttribute('aria-label', '开红包，播放《' + item.title + '》');
+          pick('title').textContent = item.title;
+          pick('poem').textContent = item.poem;
+          pick('number').textContent = '0' + (i + 1);
+          document.title = item.title + ' · 零点来信 2027';
+          document.querySelector('meta[name="theme-color"]').content = getComputedStyle(body)
+            .getPropertyValue('--night')
+            .trim();
+          buttons.forEach((b, k) => b.setAttribute('aria-pressed', '' + (k === i)));
+          if (!motion.matches) {
+            for (const el of [pick('poster'), pick('title')])
+              el.animate([{ opacity: 0.41 }, { opacity: 1 }], { duration: 370, easing: 'ease-out' });
+          }
+          enter(false);
+          updateProgress();
+          problem();
+        }
+        async function play(start) {
+          const job = ++version;
+          problem();
+          const opening = body.dataset.view === 'cover';
+          if (opening) setBusy(true);
+          try {
+            if (movie.error) movie.load();
+            if (start !== undefined) movie.currentTime = start;
+            else if (movie.ended || movie.currentTime > 17.99) movie.currentTime = 0;
+            await movie.play();
+            if (job !== version) return;
+            // Reduced motion can hide the opener synchronously and clear focus.
+            const transfer = document.activeElement === pick('open');
+            enter(true);
+            updateProgress();
+            if (transfer) pick('pause').focus({ preventScroll: true });
+          } catch (err) {
+            if (job !== version) return;
+            setBusy(false);
+            if (err.name !== 'AbortError') {
+              problem('播放未开始。请用系统浏览器打开，或直接播放随附的 MP4。');
+            }
+          }
+        }
+        function toggle() {
+          if (busy) return;
+          if (body.dataset.view !== 'live' || movie.paused) play();
+          else {
+            version++;
+            movie.pause();
+          }
+        }
+        pick('open').onclick = () => play(0);
+        pick('pause').onclick = pick('play').onclick = toggle;
+        pick('replay').onclick = () => play(0);
+        pick('skip').onclick = () => play(body.dataset.story === 'spring' ? 5.81 : 6.61);
+        pick('close').onclick = home;
+        pick('sound').onclick = () => {
+          movie.muted = !movie.muted;
+          body.dataset.muted = '' + movie.muted;
+          const title = movie.muted ? '已静音' : '声音已开';
+          pick('soundLabel').textContent = title;
+          pick('sound').setAttribute('aria-label', title);
+          pick('sound').setAttribute('aria-pressed', '' + !movie.muted);
+        };
+        for (const event of ['timeupdate', 'loadedmetadata', 'seeked', 'play', 'pause', 'ended']) {
+          movie.addEventListener(event, updateProgress);
+        }
+        scrub.addEventListener('pointerdown', () => {
+          resume = !movie.paused;
+          if (resume) movie.pause();
+        });
+        scrub.oninput = () => {
+          movie.currentTime = scrub.valueAsNumber;
+          updateProgress();
+        };
+        function release() {
+          if (resume) {
+            resume = false;
+            play();
+          }
+        }
+        window.addEventListener('pointerup', release);
+        window.addEventListener('pointercancel', release);
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) {
+            resume = false;
+            movie.pause();
+          }
+        });
+        window.addEventListener('keydown', (e) => {
+          if (e.repeat) return;
+          if (e.key === 'Escape' && body.dataset.view === 'live') {
+            home();
+            pick('open').focus();
+            return;
+          }
+          if (e.target === scrub) return;
+          if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+            e.preventDefault();
+            if (stories.length > 1) choose(selected + (e.key === 'ArrowLeft' ? -1 : 1));
+          } else if (e.code === 'Space' && e.target === body) {
+            e.preventDefault();
+            toggle();
+          }
+        });
+        let touch = null;
+        for (const node of [pick('open'), pick('pause')]) {
+          node.addEventListener(
+            'touchstart',
+            (e) => {
+              touch = e.touches[0];
+            },
+            { passive: true },
+          );
+          node.addEventListener(
+            'touchend',
+            (e) => {
+              if (!touch || stories.length === 1) return;
+              const x = e.changedTouches[0].clientX - touch.clientX;
+              const y = e.changedTouches[0].clientY - touch.clientY;
+              touch = null;
+              if (Math.abs(x) > 54 && Math.abs(x) > Math.abs(y) * 1.4) {
+                if (e.cancelable) e.preventDefault();
+                choose(selected + (x > 0 ? -1 : 1));
+              }
+            },
+            { passive: false },
+          );
+        }
+        for (const [i, story] of stories.entries()) {
+          story.image = source(story.image);
+          const b = document.createElement('button');
+          b.className = 'choice';
+          b.setAttribute('aria-label', story.title);
+          const img = document.createElement('img');
+          img.className = 'thumb';
+          img.alt = '';
+          img.src = story.image;
+          const caption = document.createElement('span');
+          caption.textContent = story.label;
+          b.append(img, caption);
+          b.onclick = () => choose(i);
+          buttons.push(b);
+          pick('gallery').append(b);
+        }
+        body.classList.toggle('single', stories.length === 1);
+        body.classList.toggle('five', stories.length === 5);
+        pick('count').textContent = String(stories.length).padStart(2, '0');
+        function initial() {
+          choose(
+            Math.max(
+              0,
+              stories.findIndex((x) => x.name === location.hash.slice(1)),
+            ),
+          );
+        }
+        initial();
+        window.addEventListener('hashchange', initial);
+        function stars() {
+          const canvas = pick('stars');
+          canvas.width = innerWidth;
+          canvas.height = innerHeight;
+          const c = canvas.getContext('2d');
+          let v = 555;
+          function r() {
+            v = (v * 16807) % 2147483647;
+            return v / 2147483647;
+          }
+          c.fillStyle = '#fff1c1';
+          for (let j = 0; j < (canvas.width * canvas.height) / 3950; j++) {
+            const x = r() * canvas.width,
+              y = r() * canvas.height,
+              size = 0.35 + r() ** 3 * 1.11;
+            c.globalAlpha = 0.11 + 0.57 * r();
+            c.beginPath();
+            c.arc(x, y, size, 0, 2 * Math.PI);
+            c.fill();
+            if (j % 13 === 0) {
+              c.globalAlpha = 0.27;
+              c.beginPath();
+              c.moveTo(x - 7, y);
+              c.lineTo(x, y - 1);
+              c.lineTo(x + 7, y);
+              c.lineTo(x, y + 1);
+              c.fill();
+              c.beginPath();
+              c.moveTo(x, y - 7);
+              c.lineTo(x + 1, y);
+              c.lineTo(x, y + 7);
+              c.lineTo(x - 1, y);
+              c.fill();
+            }
+          }
+        }
+        stars();
+        window.addEventListener('resize', stars);
+      })();
+    </script>
+  </body>
+</html>

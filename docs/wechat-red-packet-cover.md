@@ -2,6 +2,34 @@
 
 [下载技能包](../dist/wechat-red-packet-cover.skill) · [安装与本地命令](../skills/wechat-red-packet-cover/README.md) · [36 款风格目录](../skills/wechat-red-packet-cover/references/styles.md)
 
+## 零点来信 · 跨年四景与元旦晨光
+
+[下载五封有声红包与竖屏合辑](../dist/midnight-2027.zip) · [同步倒数动图](assets/wechat-red-packet-cover/midnight-2027.webp) · [动画、原始素材与重建方法](../examples/midnight-2027/README.md)
+
+![六张竖屏新年贺图，栗棕兔、醒狮、鲸、蒸汽列车、衔梅纸鹤和四景合照](assets/wechat-red-packet-cover/midnight-2027.jpg)
+
+| 无字封面 | 片中祝福 | 看点 |
+| --- | --- | --- |
+| [小兔等零点](../examples/midnight-2027/art/rabbit.jpg) | 岁岁有你 | 小兔转动耳朵，眼里映出钟楼旁的烟花 |
+| [醒狮开门红](../examples/midnight-2027/art/lion.jpg) | 好事连连 | 三声重鼓后，醒狮从金纸里跃起 |
+| [鲸跃星海](../examples/midnight-2027/art/whale.jpg) | 山海皆可越 | 胸鳍带起水帘，鲸落水后在夜空化作星座 |
+| [开往春天](../examples/midnight-2027/art/train.jpg) | 下一站，春天 | 车灯照过飞雪，弯桥上亮起一串车窗 |
+| [纸鹤衔春](../examples/midnight-2027/art/spring.jpg) | 花开见喜 | 红日升起，白鹤衔着一枝梅飞回青山 |
+
+解压后打开 `index.html`，选封面，点金扣。五支短片各 18 秒，另有 24 秒的 9∶16 合辑 `quartet.mp4`。前四支和合辑都在第 10 秒迎新，可以在当地时间 23:59:50 手动播放。《纸鹤衔春》没有倒数，适合元旦清晨分享。
+
+在 `covers/` 里保存无字封面，或打开 `cards/` 直接发贺图。点开效果在离线网页中实现，微信原生红包内的展示尚未验证。
+
+### 13 秒宽银幕 · 从零点到天明
+
+[横屏合辑 2304 × 1152](../dist/midnight-overture.mp4) · [侧放合辑 576 × 1152](../dist/midnight-overture-576x1152.mp4) · [三个版本的选择与重建](../examples/midnight-2027/WIDESCREEN.md)
+
+镜头从长安的烟花来到雪谷和极光海面，零点鲸跃，最后两只纸鹤衔着春意飞过红日。第 4 秒开始倒数，可以在 23:59:53 手动播放。
+
+两个文件都由无损原帧直接编码。侧放版的画面已顺时针旋转 90°。手机锁定竖屏后，把机顶转向左手边观看。还可从源码导出 1152 × 2304 的高清侧放版。
+
+![零点来信的五个宽银幕镜头](assets/wechat-red-packet-cover/midnight-panorama.jpg)
+
 ## 绒兔送福 · 蝶落鼻尖
 
 [下载离线成品与源码](../dist/bunny-blessing.zip) · [保存无字封面](../examples/bunny-blessing/cover.jpg) · [查看动画源码和渲染方法](../examples/bunny-blessing/README.md)

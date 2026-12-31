@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>跨年四景</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0d0b13;color:#ffefd5;display:grid;place-items:center;height:100vh;height:100dvh;font:15px system-ui,sans-serif}
+main{width:min(100%,(100vh - 56px) * .75);width:min(100%,(100dvh - 56px) * .75)}
+canvas{width:100%;height:auto;aspect-ratio:3/4;display:block;cursor:pointer}
+button,input{font:inherit;color:inherit;background:transparent;cursor:pointer;border:none;height:48px;min-width:48px;accent-color:#ffc276}
+footer{display:flex;align-items:center}
+input{flex:1;min-width:24px}
+:focus-visible{outline:1px solid #fed18b;outline-offset:-3px}
+</style>
+<main><canvas width="540" height="720" tabindex="0" role="button" aria-label="播放"></canvas>
+<footer><button id="toggle">播放</button><input type="range" min="0" max="18" step="0.001" value="0" aria-label="播放进度"><button id="replay">重播</button></footer></main>
+<script>/*MOVIE*/</script>
+</html>
